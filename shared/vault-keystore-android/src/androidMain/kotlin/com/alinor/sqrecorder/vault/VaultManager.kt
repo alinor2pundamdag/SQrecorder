@@ -18,6 +18,15 @@ import javax.crypto.spec.GCMParameterSpec
  * File-level AES-256-GCM encryption with a non-exportable Android Keystore key.
  * The stored format is magic(8) || nonce(12) || ciphertext || GCM tag(16).
  */
+private const val DEFAULT_KEY_ALIAS = "com.alinor.sqrecorder.vault.file-aes-gcm.v1"
+private const val ANDROID_KEYSTORE = "AndroidKeyStore"
+private const val TRANSFORMATION = "AES/GCM/NoPadding"
+private const val NONCE_BYTES = 12
+private const val TAG_BITS = 128
+private const val BUFFER_SIZE = 64 * 1024
+private val MAGIC = byteArrayOf(0x53, 0x51, 0x56, 0x41, 0x55, 0x4c, 0x54, 0x31)
+private const val HEADER_BYTES = 20
+
 public class VaultManager(
     private val keyAlias: String = DEFAULT_KEY_ALIAS,
 ) {
@@ -147,14 +156,5 @@ public class VaultManager(
         }
     }
 
-    private companion object {
-        const val DEFAULT_KEY_ALIAS = "com.alinor.sqrecorder.vault.file-aes-gcm.v1"
-        const val ANDROID_KEYSTORE = "AndroidKeyStore"
-        const val TRANSFORMATION = "AES/GCM/NoPadding"
-        const val NONCE_BYTES = 12
-        const val TAG_BITS = 128
-        const val BUFFER_SIZE = 64 * 1024
-        val MAGIC = byteArrayOf(0x53, 0x51, 0x56, 0x41, 0x55, 0x4c, 0x54, 0x31)
-        const val HEADER_BYTES = 20
-    }
+
 }
