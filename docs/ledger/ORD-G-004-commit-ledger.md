@@ -62,3 +62,11 @@ Anchor: `5806f784325e4e7fda7b7ec566ca6ae1ad04190e`
 - `57298277891632749edf00d843b255969d62eba8` — 2026-11-28T14:07:10Z — Bannerism1 — ci: run Android vault contracts on controlled B4/B5 candidate pushes
 - `a9004c80a1300f87357c126cdb4a7cd25fda2043` — 2026-11-28T14:07:04Z — Bannerism1 — ci: run Rust contracts on controlled B4/B5 candidate pushes
 - `3b7c873e2e03e873aa879528912ce5d3406b56b2` — 2026-11-28T14:02:43Z — Bannerism1 — docs: record exact-head B4 verification checkpoint
+
+
+## Subsequent main commits (ledger extension)
+- `f8f6dd68dd3055ef89d1015f7b1e3d9209d0ed11` — 2026-11-29T00:29:35Z — Bannerism1 — docs(ledger): reconstruct main history and candidate delta from Git metadata
+- `00d457556a692f061e9295cf8a21b2b19bfa30ff` — 2026-11-29T00:29:54Z — Bannerism1 — docs(state): record ORD-G-004 current heads and exact CI evidence
+- `52e8f7cada13547d57cd4a5f1aa2e1ae1850c969` — 2026-11-29T00:30:31Z — Bannerism1 — docs(audit): append ORD-G-004 exact-head refresh overlay
+
+Ledger snapshot is append-only and self-records through the commits above; its next ledger-maintenance commit is returned by GitHub and should be included in the next rotation rather than self-referenced.
