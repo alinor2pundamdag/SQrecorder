@@ -23,6 +23,7 @@ on:
       - "rust-toolchain.toml"
       - "scripts/build-android-vault-native.sh"
       - ".github/workflows/android-vault-contract.yml"
+      - ".github/scripts/**"
       - ".github/workflows/platform-compatibility.yml"
       - ".github/workflows/rust-contract-validation.yml"
       - "docs/architecture/**"
@@ -46,6 +47,7 @@ on:
       - "Cargo.lock"
       - "docs/implementation/**"
       - ".github/workflows/android-vault-contract.yml"
+      - ".github/scripts/**"
       - "docs/architecture/**"
       - "docs/decisions/**"
       - "docs/security/**"
@@ -152,44 +154,7 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 900
           emulator-options: "-no-window -no-audio -no-boot-anim -camera-back none"
-          script: |
-            adb shell locksettings set-pin 1234 || true
-            set -o pipefail
-            run_api23_tests() {
-              gradle :shared:vault-keystore-android:connectedAndroidDeviceTest --no-daemon --max-workers=2 2>&1 | tee "$RUNNER_TEMP/api23-connected-test.log"
-            }
-            if run_api23_tests; then
-              exit 0
-            fi
-            if ! grep -Eq "Could not access the Package Manager\.[[:space:]]+Is the system running" "$RUNNER_TEMP/api23-connected-test.log"; then
-              echo "API23 test failed for a non-Package-Manager reason; do not retry or mask it."
-              exit 1
-            fi
-            echo "API23 emulator Package Manager was unavailable during APK installation. Rebooting once and retrying only this infrastructure signature."
-            adb reboot
-            adb wait-for-device
-            booted=false
-            for attempt in $(seq 1 90); do
-              if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
-                booted=true
-                break
-              fi
-              sleep 2
-            done
-            if [ "$booted" != "true" ]; then
-              echo "API23 emulator did not finish boot after bounded reboot."
-              adb shell getprop sys.boot_completed || true
-              adb logcat -d -t 1500 | grep -Ei "PackageManager|system_server|Watchdog" | tail -n 120 || true
-              exit 1
-            fi
-            if ! timeout 20s adb shell pm list packages >/dev/null 2>&1; then
-              echo "API23 Package Manager remains unavailable after reboot."
-              adb shell service check package || true
-              timeout 20s adb shell dumpsys package || true
-              adb logcat -d -t 2500 | grep -Ei "PackageManager|system_server|Watchdog" | tail -n 160 || true
-              exit 1
-            fi
-            run_api23_tests
+          script: bash .github/scripts/api23-vault-gate.sh
 
       - name: Upload Android unit-test reports on success or failure
         if: always()
