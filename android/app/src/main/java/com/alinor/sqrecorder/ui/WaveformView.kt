@@ -46,8 +46,9 @@ open class WaveformView @JvmOverloads constructor(context:Context,attrs:Attribut
  override fun onTouchEvent(e:MotionEvent):Boolean{
   scaler.onTouchEvent(e);when(e.actionMasked){
    MotionEvent.ACTION_DOWN->{dragX=e.x;return true}
-   MotionEvent.ACTION_MOVE->{if(!scaler.isInProgress&&zoom>1f)pan=(pan-(e.x-dragX)/max(1f,width.toFloat())).coerceIn(-1f,1f).coerceIn(0f,1f);dragX=e.x;invalidate();return true}
+   MotionEvent.ACTION_MOVE->{if(!scaler.isInProgress&&zoom>1f)pan=(pan-(e.x-dragX)/max(1f,width.toFloat())).coerceIn(0f,1f);dragX=e.x;invalidate();return true}
    MotionEvent.ACTION_UP,MotionEvent.ACTION_CANCEL->{performClick();return true}
+   MotionEvent.ACTION_POINTER_UP->{invalidate();return true}
   };return true
  }
  override fun performClick():Boolean{super.performClick();return true}
