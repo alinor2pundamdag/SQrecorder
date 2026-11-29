@@ -9,3 +9,8 @@
 - Planner review/sign-off of canonical ORD-G-001, master plan and A1–A33: UNKNOWN/not supplied.
 
 This bootstrap is not a code/security/release approval. Review conclusions must name the reviewed SHA and evidence.
+
+
+## ORD-G-004 review checkpoint — 2026-11-29
+
+Reviewed current GitHub refs, PR states, exact-head Actions, failed API23 job logs, main README/governance, candidate Android workflow and updated evidence. Candidate API23 failure is specifically Package Manager/install-session failure before test execution; no product/crypto defect proven. Workflow-only bounded retry/diagnostics was committed and is pending exact-head CI. Main README and disclosure are factual; no release or cryptographic review approval granted. PR #2/#7 remain draft/open/unmerged.
