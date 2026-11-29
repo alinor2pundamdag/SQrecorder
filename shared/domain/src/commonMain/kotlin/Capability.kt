@@ -56,7 +56,24 @@ public data class DeviceCapability(
  * Platform implementation reports capabilities from real platform probes.
  * The shared domain does not manufacture defaults or bypass platform restrictions.
  */
+/**
+ * Runtime provider contract returned by platform adapters. Implementations must
+ * report actual initialized/discovered backends, not compile-time possibilities.
+ */
+public interface AudioDspProvider {
+    public val name: String
+    public val capabilities: Set<String>
+    public val isAvailable: Boolean
+}
+
+/** Shared contract; OS probing and provider construction remain platform-owned. */
 public interface CapabilityProbe {
     public suspend fun checkDeviceCapabilities(): DeviceCapability
     public suspend fun isFeatureAvailable(feature: RecorderFeature): FeatureAvailability
+
+    /** Batch-6 canonical entry point; preserves the existing adapter contract. */
+    public suspend fun probeDevice(): DeviceCapability = checkDeviceCapabilities()
+
+    /** Returns null unless the named provider was actually discovered. */
+    public suspend fun getProvider(name: String): AudioDspProvider? = null
 }
