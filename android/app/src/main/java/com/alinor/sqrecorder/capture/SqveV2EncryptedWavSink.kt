@@ -31,6 +31,8 @@ internal class SqveV2EncryptedWavSink(
     private var firstRecordOffset = header.size.toLong()
     private var nextIndex = 1L
     private var finished = false
+    private var finalizedPcmBytes: Long? = null
+    private var finalizedFileBytes: Long? = null
     private var closed = false
 
     init {
@@ -47,7 +49,12 @@ internal class SqveV2EncryptedWavSink(
     }
 
     fun writePcm(bytes: ByteArray, offset: Int, length: Int) {
-        check(!closed && !finished) { "encrypted WAV sink is closed or finalized" }
+        check(!closed) { "encrypted WAV sink is closed" }
+        if (finished) {
+            require(pcmBytes == finalizedPcmBytes) { "repeat finalization changed the committed PCM length" }
+            verifyFinished(pcmBytes)
+            return checkNotNull(finalizedFileBytes)
+        }
         require(offset >= 0 && length >= 0 && offset.toLong() + length.toLong() <= bytes.size.toLong())
         var cursor = offset
         var remaining = length
@@ -123,7 +130,9 @@ internal class SqveV2EncryptedWavSink(
         footer.fill(0)
         streamDigest.fill(0)
         finished = true
-        return file.length()
+        finalizedPcmBytes = pcmBytes
+        finalizedFileBytes = file.length()
+        return checkNotNull(finalizedFileBytes)
     }
 
     /**
