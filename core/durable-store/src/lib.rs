@@ -645,4 +645,70 @@ mod tests {
         assert_eq!(fs::read(&final_path).unwrap(), b"new encrypted bytes");
         fs::remove_dir_all(d).unwrap();
     }
+
+    #[test]
+    fn injected_enospc_after_partial_stage_write_preserves_bytes_and_never_commits() {
+        let d = td();
+        let final_path = d.join("enospc-recording");
+        let mut journal_committed = false;
+        let result = durable_promote_streaming_new(
+            &final_path,
+            |file| {
+                file.write_all(b"durable-prefix-before-enospc")?;
+                Err(StoreError::Io(io::Error::new(
+                    io::ErrorKind::StorageFull,
+                    "injected ENOSPC",
+                )))
+            },
+            |_| panic!("verification must not run after ENOSPC"),
+            || {
+                journal_committed = true;
+                Ok(())
+            },
+        );
+        assert!(matches!(result, Err(StoreError::Io(ref error)) if error.kind() == io::ErrorKind::StorageFull));
+        assert!(!final_path.exists());
+        assert!(!journal_committed);
+        let stages = discover_staged_files(&final_path).unwrap();
+        assert_eq!(stages.len(), 1);
+        assert_eq!(fs::read(&stages[0]).unwrap(), b"durable-prefix-before-enospc");
+        assert_eq!(inspect_recovery(&final_path, &stages[0]), RecoveryState::StagedOnly);
+        assert_eq!(
+            reconciliation_action(RecoveryState::StagedOnly, false),
+            ReconciliationAction::ValidateAndRecoverStage
+        );
+        fs::remove_dir_all(d).unwrap();
+    }
+
+    #[test]
+    fn crash_cut_after_verified_publish_before_journal_commit_is_idempotently_visible() {
+        let d = td();
+        let final_path = d.join("crash-cut-recording");
+        let mut first_commit_called = false;
+        let result = durable_promote_streaming_new(
+            &final_path,
+            |file| {
+                file.write_all(b"verified-encrypted-stage")?;
+                Ok(())
+            },
+            |stage| {
+                assert_eq!(fs::read(stage)?, b"verified-encrypted-stage");
+                Ok(())
+            },
+            || {
+                first_commit_called = true;
+                Err(StoreError::JournalCommitPending)
+            },
+        );
+        assert!(matches!(result, Err(StoreError::JournalCommitPending)));
+        assert!(first_commit_called);
+        assert_eq!(fs::read(&final_path).unwrap(), b"verified-encrypted-stage");
+        assert_eq!(
+            reconciliation_action(RecoveryState::FinalPresent, false),
+            ReconciliationAction::AppendMissingJournalCommit
+        );
+        // Reconciliation is observational and preserves the final artifact.
+        assert_eq!(fs::read(&final_path).unwrap(), b"verified-encrypted-stage");
+        fs::remove_dir_all(d).unwrap();
+    }
 }
