@@ -91,3 +91,13 @@ At candidate SHA 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a, Rust run 46209992518 
 ## ORD-G-006 final candidate head (latest)
 
 Final candidate SHA bb6f0bf8e724bf7415365bd67287052453a84043. Git tree verification confirms .github/scripts/api23-vault-gate.sh mode 100755. Final exact-SHA workflow IDs: Rust 46210234248 IN_PROGRESS; cross-platform 46210234183 QUEUED; Android 46210234217 PENDING. Earlier SHA 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a passed Rust and the 6-job matrix, but that is not final-head evidence. API23 two-run acceptance and G6-2 authenticated finalization/recovery remain open.
+
+
+## ORD-G-007 checkpoint (latest candidate 218ba5925bf4f62d74688c7a8be031863b2f99ed)
+
+- G7-1 failure confirmed at run 46210234217/job 141182891076/step "Assemble Android recorder application and run unit tests": Kotlin compile unresolved pcmBytes + Unit/Long mismatch in SQVE sink; no unit tests ran.
+- Source fix commit 5ebd0c3a98eaa3412333299a4585a1ca79af5570. Android rerun 46211125233 was IN_PROGRESS at last poll on the fix SHA.
+- Common anchor-state model and orthogonality test commits: 20b47104b0197eba250a1443ff1b05d1d7cc78a5, fd121cbc6207f1fb352e99526fda1fe0460e785b.
+- Threat model R6 commit: 218ba5925bf4f62d74688c7a8be031863b2f99ed.
+- Remaining G7-2/G7-4 are not complete: publish commitment not in SQVE manifest + terminal SQJ; service still direct-publishes and coordinator isn't wired; auth-open issuance and deferred seal recovery absent; legacy v1 fixture migration absent; crash cut after publish-before-anchor, ENOSPC during anchor, and force-stop tests absent.
+- G7-5 exact final SHA and two same-SHA consecutive Android green runs not started/accepted because implementation remains incomplete. PR #7 stays draft/open/unmerged.
