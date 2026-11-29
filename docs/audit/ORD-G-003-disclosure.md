@@ -129,3 +129,14 @@ P1: canonical planner order/master plan/A1–A33 missing.
 - PR #7: open/draft/unmerged, head b13c09f.
 - CI links: [Rust 46158629269](https://github.com/alinor2pundamdag/SQrecorder/actions/runs/46158629269), [matrix 46158629266](https://github.com/alinor2pundamdag/SQrecorder/actions/runs/46158629266), [Android 46158629178](https://github.com/alinor2pundamdag/SQrecorder/actions/runs/46158629178).
 - No local build/test, physical device, independent review, signing or release evidence claimed.
+
+
+## ORD-G-004 refresh — current exact-head overlay (2026-11-29)
+
+This overlay supersedes the earlier section 16 main-SHA snapshot above:
+- Main HEAD immediately before this overlay commit: `00d457556a692f061e9295cf8a21b2b19bfa30ff` (the state ledger commit). The overlay's own Git commit is the next main HEAD; see the completion report and Git metadata.
+- Candidate HEAD remains `b13c09faffc3ff46f23d4a91d531bca03ae7bb83`.
+- PR #2 is open/draft/unmerged at `d2a2489fe533a4b751fdcd5786977fd1b7687627`; PR #7 open/draft/unmerged at b13c09f.
+- Exact candidate Rust run `46158629269` PASS and matrix `46158629266` PASS (6/6). Android run `46158629178` attempt 1 failed API23 emulator package installation; attempt 2/job `141170202681` was still IN_PROGRESS at last API query. Do not report green until final conclusion.
+- Governance bootstrap and README commits are on main; original ORD-G-001/master-plan/A1–A33 remain unavailable and explicitly noncanonical.
+- No merge, protocol change, physical-device acceptance, security-review signoff, or release approval occurred.
