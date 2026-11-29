@@ -5,7 +5,7 @@ Updated: 2026-11-29, from GitHub commit/workflow metadata. This is a remote repo
 ## Exact repository heads (sync order ORD-G-004)
 | Ref | Exact SHA | State |
 |---|---|---|
-| `main` | `a809476565575812ba1570dc2780128383b3b208` | Last synchronized HEAD before final state update; this state commit will advance main. |
+| `main` | `b238b5ef0f5a063979f3875c737905d981876350` | Last synchronized HEAD before this final state update; this state commit will advance main. |
 | `b4-b5-controlled-validation-candidate` | `b13c09faffc3ff46f23d4a91d531bca03ae7bb83` | PR #7 head; not merged. |
 
 Git metadata date authority: main's pre-state commit `1ca46e8413759e595c94b49f3df9444c02bf0ee7` was authored 2026-11-27T05:55:25Z. ORD-G-004 documentation commits are dated 2026-11-29T00:27:46Z–00:28:03Z. The full exact main linear history (23 commits), subsequent ORD-G-004 main commits through `52e8f7cada13547d57cd4a5f1aa2e1ae1850c969`, and the 32 candidate commits newer than stale anchor `5806f784325e4e7fda7b7ec566ca6ae1ad04190e` are recorded in `docs/ledger/ORD-G-004-commit-ledger.md`.
@@ -66,3 +66,7 @@ GitHub attempt 2 run `46158629178`, job `141170202681`, exact SHA `b13c09faffc3f
 - Current disclosure overlay: `eb45b51f0e7e2d5295ffe14a488f2db45bf5b0bd`; 16 sections retained, final overlay identifies the main/candidate snapshot and unresolved gates.
 - Latest ledger commit metadata: `a809476565575812ba1570dc2780128383b3b208` — 2026-11-29T00:32:19Z, Bannerism1, `docs(ledger): append final state and disclosure snapshot commits`.
 - PR #7 Android run `46158629178`, attempt 2, job `141170202681`: last API query IN_PROGRESS on API36 emulator Vault bridge; API23 gate has not started. The rerun is still live in GitHub; no result invented.
+
+
+## ORD-G-004 failure-protocol note
+Attempt-2 job log retrieval while the GitHub job is still active returned exact API error: `NOT_FOUND / HTTP 404 / BlobNotFound: The specified blob does not exist` (GitHub timestamp `2026-11-29T00:32:43Z`). This is a log-download availability error, not a job conclusion. Hypothesis: GitHub has not published the downloadable log blob until the running job completes. No retry loop, code change, or workflow workaround was applied. Job status remains whatever the latest jobs endpoint reports; API23 is not claimed executed until its step starts.
