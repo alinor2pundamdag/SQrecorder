@@ -29,3 +29,13 @@ Branch: `b4-b5-controlled-validation-candidate`
 - Required governance files now exist on candidate branch. The source audit remains anchored to `450fabc9263368a9e366df834e1aad9c3815f425` (113 original tracked files); post-bootstrap tree has 120 tracked files.
 - Exact CI remains tied to audited source SHA: Rust 46156388703 PASS; matrix 46156388734 PASS 6/6; Android 46156388675 FAIL API23 emulator install/package manager. No new source CI is inferred from docs-only commits.
 - ORD-G-001 exact text, canonical MASTER_PLAN and A1–A33 remain UNKNOWN/not supplied. No contracts changed; PRs remain draft/open/unmerged.
+
+## ORD-G-008 A34 run closure — 2026-11-29
+
+- Poll timestamp (UTC): 2026-11-29T01:34Z; run completion observed from terminal job logs ending 2026-11-29T01:31:35Z.
+- Run `46211125233`, tested SHA `5ebd0c3a98eaa3412333299a4585a1ca79af5570`, job `141184837819` (`android-vault`): FINAL FAILURE.
+- Step 9 app assemble + JVM unit tests: SUCCESS. Report artifact `android-unit-test-reports-46211125233`, artifact ID `15289388376`, 16,541 bytes; five JUnit XML suites, 16 test cases total, zero failures/errors (15 tests? verified XML suite totals: 2+5+2+6+1 = 16).
+- Step 11 API 36 native bridge: SUCCESS. Step 12 API 23 RSA V2 provider: FAILURE, 3 device tests failed; primary exact error `UnsatisfiedLinkError: dlopen failed: cannot locate symbol "_Unwind_GetIP"`; dependent tests fail to load `JniVaultNativeKeyBridge`.
+- Classification: likely native ABI/linkage incompatibility at API 23; not a PM signature error. Root cause/fix NOT YET CONFIRMED. No retry or crypto workaround applied.
+- OPEN RUNS: **EMPTY** as of this closure. This run is terminal and must not be carried into the next session as open.
+- Artifact ZIP digest: `sha256:7e3cfde5ead6a9d19bca61af591ba32c0aaca1e5b849e9fac5ff5fff9f95b6a0`.
