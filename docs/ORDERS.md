@@ -48,3 +48,10 @@ Received 2026-11-29. Planner-of-record: QWEN-PRIME. Implementer: execution agent
 - G6-5: final candidate commit must trigger Rust, cross-platform and Android workflows on exact same SHA. API23 requires two consecutive green Android runs on identical SHA; second must be a new run ID. If PM signature recurs twice after bounded retry, record CI-infrastructure debt and diagnostics; request planner approval before runner/image change. No crypto/product alteration for infra failure.
 - G6-6: refresh 16-section disclosure, commit ledger and crypto checklist to final exact refs/run conclusions.
 No merge. No contract changes beyond ORD-G-005 canonical baseline. Failure protocol: stop on exact error, label hypothesis, no silent workaround. Keep PRs draft/open/unmerged.
+
+
+## ORD-G-007 — Quick-capture seal deferral, finalization wiring, gate closure
+
+Planner decision: locked/encrypt-only Quick Capture may durably publish SQVE before authentication. Publish-time commitment binding is mandatory (R1); SQAC signing is deferred until a valid VaultAuthContext is presented (R2). Anchor state PENDING/ANCHORED/FAILED is orthogonal to integrity (R3). No auth-bound key operation or cached auth context while locked (R4). Authenticated recovery appends only verified missing anchors; no auto-promotion of unverified .part (R5). Threat model documents that an anchor proves later authenticated chain sealing, not identity at capture time (R6).
+
+Tasks G7-1 through G7-6 and exact two-consecutive-Android-runs-at-identical-final-SHA acceptance are specified in the planner's ORD-G-007 order. No merges or acceptance by inference.
