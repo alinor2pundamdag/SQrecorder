@@ -1,0 +1,37 @@
+name: SQRecorder API 23 Vault authentication gate
+
+# Infrastructure-debt gate. Manual only; bound to provisioned secure-lockscreen runner.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api23-vault-auth-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  api23-vault-auth:
+    runs-on: [self-hosted, android-api23-secure-lockscreen]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Set up JDK 17
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: "platforms;android-36 build-tools;36.0.0 platform-tools"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: "9.7.0"
+          cache-provider: basic
+      - name: Build app and Vault adapter
+        run: gradle :shared:vault-keystore-android:build :android:app:assembleDebug --no-daemon --max-workers=2
+      - name: Execute API 23 RSA V2 auth provider gate
+        run: bash .github/scripts/api23-vault-gate.sh
