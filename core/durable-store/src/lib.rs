@@ -666,13 +666,21 @@ mod tests {
                 Ok(())
             },
         );
-        assert!(matches!(result, Err(StoreError::Io(ref error)) if error.kind() == io::ErrorKind::StorageFull));
+        assert!(
+            matches!(result, Err(StoreError::Io(ref error)) if error.kind() == io::ErrorKind::StorageFull)
+        );
         assert!(!final_path.exists());
         assert!(!journal_committed);
         let stages = discover_staged_files(&final_path).unwrap();
         assert_eq!(stages.len(), 1);
-        assert_eq!(fs::read(&stages[0]).unwrap(), b"durable-prefix-before-enospc");
-        assert_eq!(inspect_recovery(&final_path, &stages[0]), RecoveryState::StagedOnly);
+        assert_eq!(
+            fs::read(&stages[0]).unwrap(),
+            b"durable-prefix-before-enospc"
+        );
+        assert_eq!(
+            inspect_recovery(&final_path, &stages[0]),
+            RecoveryState::StagedOnly
+        );
         assert_eq!(
             reconciliation_action(RecoveryState::StagedOnly, false),
             ReconciliationAction::ValidateAndRecoverStage
