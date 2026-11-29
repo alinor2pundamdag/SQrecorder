@@ -191,3 +191,12 @@ This overlay updates status only; it does not supersede or waive any of the 16 u
 - Exact final SHA checks: Rust run 46209992518 SUCCESS (rustfmt, native ABI C/C++ contracts, workspace tests, Clippy). Cross-platform run 46209992496 IN_PROGRESS. Android run 46209992508 PENDING/QUEUED. These are push-triggered runs on the exact SHA above.
 - Two consecutive API23 green runs at the same final SHA are NOT established. The corrected Android workflow must complete; a distinct second run ID is still required.
 - PR #2/#7 remain draft/open/unmerged. No device QA, independent crypto review, release acceptance or gate waiver is claimed.
+
+
+## ORD-G-006 matrix completion — exact final candidate SHA
+
+Candidate 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a:
+- Rust run 46209992518 — SUCCESS.
+- Cross-platform run 46209992496 — SUCCESS; all six jobs green (KMP Ubuntu/macOS/Windows + Rust Ubuntu/macOS/Windows).
+- Android run 46209992508 — PENDING/QUEUED at last poll. API23 stage has not yet provided a conclusion.
+No final acceptance: Android exact-head gate, two consecutive API23 green run IDs, security integration, physical device and independent review remain open.
