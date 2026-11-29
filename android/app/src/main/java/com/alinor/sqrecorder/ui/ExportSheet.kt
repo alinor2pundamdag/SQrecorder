@@ -57,10 +57,10 @@ class ExportSheet:BottomSheetDialogFragment(){
   try{copyWithProgress(src){requireContext().contentResolver.openOutputStream(uri,"w")?:error("Downloads stream unavailable")};values.clear();values.put(MediaStore.Downloads.IS_PENDING,0);requireContext().contentResolver.update(uri,values,null,null)}
   catch(e:Exception){requireContext().contentResolver.delete(uri,null,null);error("Downloads export failed: ${e.message}")}
  }
- private fun copyWithProgress(src:File,open:()->java.io.OutputStream){
+ private fun copyWithProgress(src:File,open:() -> java.io.OutputStream){
   progress.visibility=View.VISIBLE;progress.progress=0;progressText.text="Metadata: $metadata"
   try{open().use{out->src.inputStream().use{input->val buffer=ByteArray(64*1024);var copied=0L;val total=src.length().coerceAtLeast(1L);while(true){val n=input.read(buffer);if(n<0)break;out.write(buffer,0,n);copied+=n;progress.progress=((copied*100/total).coerceIn(0,100)).toInt()};out.flush()}};progressText.text="Export complete";dismiss()}
-  catch(e:Exception){progressText.text="Export failed";error("Export failed: ${e.message}")}
+  catch(e:Exception){progressText.text="Export failed; incomplete destination was not promoted";error("Export failed: ${e.message}")}
  }
  private fun error(s:String){android.app.AlertDialog.Builder(requireContext()).setMessage(s).setPositiveButton("OK",null).show()}
  companion object{private const val KEY_PATH="export.path";fun newInstance(path:String)=ExportSheet().apply{arguments=Bundle().apply{putString(KEY_PATH,path)}}}
