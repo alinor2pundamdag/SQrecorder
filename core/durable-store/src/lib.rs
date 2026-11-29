@@ -726,10 +726,13 @@ mod tests {
         let final_path = d.join("reconciled-recording");
         fs::write(&final_path, b"authenticated-ciphertext-candidate").unwrap();
         let observed = fs::read(&final_path).unwrap();
-        let first = reconciliation_action(RecoveryState::FinalPresent, false);
-        let second = reconciliation_action(RecoveryState::FinalPresent, false);
-        assert_eq!(first, ReconciliationAction::AppendMissingJournalCommit);
-        assert_eq!(second, first);
+        let expected = ReconciliationAction::AppendMissingJournalCommit;
+        for _ in 0..8 {
+            assert_eq!(
+                reconciliation_action(RecoveryState::FinalPresent, false),
+                expected
+            );
+        }
         assert_eq!(fs::read(&final_path).unwrap(), observed);
         fs::remove_dir_all(d).unwrap();
     }
