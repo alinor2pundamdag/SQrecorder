@@ -72,7 +72,7 @@ class BackupRestoreActivity : ComponentActivity() {
             ZipInputStream(input).use { zip ->
                 while (true) {
                     val entry = zip.nextEntry ?: break
-                    val normalized = entry.name.replace('\\\\', '/')
+                    val normalized = entry.name.replace('\\', '/')
                     require(
                         !normalized.startsWith("/") &&
                             !normalized.split('/').contains("..") &&
