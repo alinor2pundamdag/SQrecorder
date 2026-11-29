@@ -47,3 +47,16 @@ Branch: `b4-b5-controlled-validation-candidate`
 - G8-2 implementation is paused at a normative source/spec mismatch: canonical SQVE v2 footer in `docs/security/sqve-v2-envelope-design.md` and `core/vault-crypto/src/v2.rs` is 56 bytes with a SHA-256 stream digest; source explicitly says this digest is not a MAC and authenticity is header MAC + chunk AEAD. No footer MAC exists to cover A35 TLV as written. The source header also contains a single u16 version=2, not a distinct profile minor field. Do not invent/repurpose a MAC or version field. Planner clarification required before changing cryptographic wire bytes.
 - No G8-2 commitment persistence, G8-3 service auth-context/finalization wiring, G8-4 migration E2E, G8-5 fault matrix, or G8-6 final gate is claimed complete. PR #7 stays draft/open/unmerged.
 - OPEN RUNS: EMPTY as of the observed lookup; exact-head run for fix SHA is not yet returned by workflow/status connector.
+
+
+## ORD-G-009 A35R checkpoint — 2026-11-29
+
+- Planner withdrew A35 and approved A35R. Register: commit `4466710bfd671ee4284c25d7d6cb30fb3d57aa75`.
+- Design documentation now specifies content suite 0x0002, existing v2 fields plus journal head sequence/digest in chunk AAD, journal-before-encrypt ordering, suite 0x0001 verify-only, unchanged footer/header/wrap suites: `3adb49fe26e6d5e4792bfa1b1fc49702fcfd5d25`.
+- Threat model updated for exact A35R verification and bounded pre-anchor residual surface: `34ef0599631e20114fd3e4ee5e3e0d866a3e7df8`.
+- These are governance/specification commits only. **No G9-1 Rust/Android/KMP implementation or regenerated golden vectors is claimed.** Source `core/vault-crypto/src/v2.rs` still exposes only suite 0x0001 and current `chunk_aad(header,index,len)` has no SQJ-head binding; production streaming writer/reader/journal integration is not yet implemented.
+- G9-2 authentication context/finalization, G9-3 migration E2E, G9-4 recovery/fault tests remain incomplete.
+- G9-5: commit `7810691ea8ece6dd4652b64d069767a2c0e71f36` exact-head workflow lookup previously returned no run; subsequent spec commits trigger PR workflow but their run IDs/statuses have not yet been polled/confirmed. API23 post-linker-fix result remains UNVERIFIED.
+- G9-6 final gate not started. No two Android green runs at a single final SHA. No merge.
+- G9-7 disclosure/ledger/crypto audit update pending final implementation evidence.
+- OPEN RUNS: EMPTY at this checkpoint; any new run must be polled to final under A34 before next report.
