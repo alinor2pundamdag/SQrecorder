@@ -62,10 +62,15 @@ public data class RecordingState(
         }
 
         val nextIntegrity = when (event) {
+            RecordingEvent.Prepare -> RecordingIntegrity.CLEAN
             is RecordingEvent.IntegrityChanged -> maxIntegrity(integrity, event.integrity)
             else -> integrity
         }
-        val nextError = if (event is RecordingEvent.Fail) event.code else errorCode
+        val nextError = when (event) {
+            RecordingEvent.Prepare -> null
+            is RecordingEvent.Fail -> event.code
+            else -> errorCode
+        }
         return RecordingTransition.Accepted(copy(
             lifecycle = nextLifecycle,
             integrity = nextIntegrity,
