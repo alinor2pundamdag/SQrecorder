@@ -1,16 +1,18 @@
-# SQRecorder Git Commit Ledger — ORD-G-004
+# SQRecorder Git Commit Ledger — ORD-G-004 refreshed
 
-Reconstructed from GitHub commit history (Git author timestamps in UTC; exact author and first-line subject). No commit chronology was inferred from chat.
+Generated from GitHub commit history (author timestamp in UTC; author name; exact first-line subject). No chat-memory chronology.
 
-## Reference snapshot
-- Main ref at query: `291ed8c417ccdcb2575f8faef1f9f2e09d50592a` (37 commits returned in its full linear history).
-- PR #2 head: `d2a2489fe533a4b751fdcd5786977fd1b7687627`; PR commit API returned 218 commits (100+100+18 pages).
-- PR #7 head: `b13c09faffc3ff46f23d4a91d531bca03ae7bb83`; PR object reports 341 commits. PR commits API is capped at 250; complete set reconstructed by comparing candidate branch history (556 commits) against B4 base branch history (219 commits): 341 candidate-exclusive commits, matching PR's 341 count.
-- Ledger scope: complete current main history + all commits returned by PR #2 commit listing + all 341 unique PR #7 commits. This is not a commit list for every unrelated branch.
+## Current refs and set accounting
+- Main history snapshot HEAD `b758efd3411010aaaa2ac3f4415ed89cb44177ff`: 39 commits.
+- PR #2 head `d2a2489fe533a4b751fdcd5786977fd1b7687627`: 218 PR commits returned across pages (100+100+18).
+- PR #7 head `897cde0a5e5df261a379a1b4e9c229ed42e1c363`: PR metadata reports 344 commits. Candidate history 559 minus B4 base history 219 = 344 candidate-exclusive commits, matching PR #7 commit count. The REST PR-commits endpoint caps results; commit-history set difference recovered the full list.
+- Scope is all main commits plus all PR #2 and PR #7 commits. Not every unrelated branch is separately enumerated.
 
-## Main — all commits (37)
-| SHA | Author date (UTC) | Author | Subject |
+## Main — 39 commits
+| SHA | Author date UTC | Author | Subject |
 |---|---|---|---|
+| `b758efd3411010aaaa2ac3f4415ed89cb44177ff` | 2026-11-29T00:35:50Z | Bannerism1 | docs(audit): update ORD-G-003 for API23 workflow fix and current candidate |
+| `52c03ea619c6dfd9017dde79722d035fee3155ba` | 2026-11-29T00:34:15Z | Bannerism1 | docs(ledger): reconstruct complete main and PR commit histories |
 | `291ed8c417ccdcb2575f8faef1f9f2e09d50592a` | 2026-11-29T00:33:01Z | Bannerism1 | docs(state): record active-job log access error and stop protocol |
 | `b238b5ef0f5a063979f3875c737905d981876350` | 2026-11-29T00:32:53Z | Bannerism1 | docs(ledger): record final disclosure and state snapshot commit |
 | `7ad413e3b8dbbd00e79844ef70c4f9ff87574447` | 2026-11-29T00:32:30Z | Bannerism1 | docs(state): finalize ORD-G-004 main snapshot and live CI state |
@@ -49,8 +51,8 @@ Reconstructed from GitHub commit history (Git author timestamps in UTC; exact au
 | `4ea0d815f004cc4f3334e1397de9ebda620bf0bc` | 2026-11-27T05:36:44Z | Bannerism1 | security: reject duplicate JSON keys in journal payloads |
 | `c3e9c42dbf967bf651f1c3de99f23e3a15946705` | 2026-11-26T11:30:56Z | Alinor2pundamdag | Initial commit |
 
-## PR #2 — all listed commits (218)
-| SHA | Author date (UTC) | Author | Subject |
+## PR #2 — 218 commits
+| SHA | Author date UTC | Author | Subject |
 |---|---|---|---|
 | `2f5856cac7ca6aba9b9919e2447aba5274a1de98` | 2026-11-26T19:25:33Z | Bannerism1 | build: establish SQRecorder monorepo foundation (B1) |
 | `d4fefc8ff2a77f384fa06a512b5cc93d84785fab` | 2026-11-26T19:27:12Z | Bannerism1 | feat: define native ABI v1 and canonical PCM block contract (B2) |
@@ -271,9 +273,12 @@ Reconstructed from GitHub commit history (Git author timestamps in UTC; exact au
 | `01a910696dd803949c3c6a4b263709187ead7b45` | 2026-11-28T06:20:51Z | Bannerism1 | docs: declare SQVE v2 current locked write target |
 | `d2a2489fe533a4b751fdcd5786977fd1b7687627` | 2026-11-28T08:16:20Z | Bannerism1 | docs(b4): cross-reference SQVE v2 streaming implementation evidence |
 
-## PR #7 — all candidate-exclusive commits (341)
-| SHA | Author date (UTC) | Author | Subject |
+## PR #7 — 344 candidate-exclusive commits
+| SHA | Author date UTC | Author | Subject |
 |---|---|---|---|
+| `897cde0a5e5df261a379a1b4e9c229ed42e1c363` | 2026-11-29T00:35:24Z | Bannerism1 | docs(validation): update exact-head API23 failure and CI correction |
+| `efd29ed288084c3e001c05360e482cb873accfbe` | 2026-11-29T00:35:22Z | Bannerism1 | docs(b4): record repeated API23 PM failure and bounded CI recovery |
+| `8e0be2d12f87b92e5489eb16b8d9b1074332a1c0` | 2026-11-29T00:35:05Z | Bannerism1 | ci(android): recover once from API23 package manager install failure |
 | `b13c09faffc3ff46f23d4a91d531bca03ae7bb83` | 2026-11-28T15:12:22Z | Bannerism1 | docs(validation): record ORD-G-003 and API23 retry evidence |
 | `89a4b786e386983183c451162a1050f9a45351b9` | 2026-11-28T15:11:40Z | Bannerism1 | docs(audit): finalize ORD-G-003 disclosure and ledger |
 | `88198ba3479aab035ce356db40d3f97d0d6ff8ee` | 2026-11-28T15:11:07Z | Bannerism1 | docs(audit): append verified governance bootstrap ledger |
