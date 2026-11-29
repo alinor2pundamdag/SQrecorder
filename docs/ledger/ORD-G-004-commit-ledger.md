@@ -75,3 +75,8 @@ Ledger snapshot is append-only and self-records through the commits above; its n
 ## State/disclosure ledger continuation
 - `33b16221a93d0e6aaf9e0e6ea7b2c5e48419c200` — 2026-11-29T00:30:38Z — Bannerism1 — docs(ledger): append governance state and disclosure commit metadata
 - `6ac74ed266b4e1a950b0db572542060e1f1162c1` — 2026-11-29T00:30:56Z — Bannerism1 — docs(state): update main snapshot and live API23 retry progress
+
+
+## Final disclosure sync commits
+- `018e2dada949a4fd7e0f4f0111b7511c958a729f` — 2026-11-29T00:31:01Z — Bannerism1 — docs(ledger): record state refresh and current evidence commit metadata
+- `55c9723abdf4645f190e63a0549d41caa0e8b90a` — 2026-11-29T00:31:32Z — Bannerism1 — docs(audit): reconcile ORD-G-003 with current PR checks and main sync
