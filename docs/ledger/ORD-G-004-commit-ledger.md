@@ -636,3 +636,39 @@ Generated from GitHub commit history (author timestamp in UTC; author name; exac
 | `69cda6b64d70f101d9d45df7845f5e5d9998eeab` | 2026-11-29T00:36:51Z | Bannerism1 | docs(ledger): record ORD-G-004 order and review commit metadata |
 | `1ad3d49a0d1259d69093d3bbaa3748a861b59ed9` | 2026-11-29T00:37:12Z | Bannerism1 | docs(state): finalize ORD-G-004 complete commit ledger and current CI status |
 | `1c8494821ca31036ff5be80a59dc70813d84f0e0` | 2026-11-29T00:38:03Z | Bannerism1 | docs(audit): refresh ORD-G-003 with current Rust matrix and Android pending |
+
+
+## ORD-G-006 candidate branch commit ledger — exact candidate history continuation
+
+Candidate branch: b4-b5-controlled-validation-candidate. PR #7 remains draft/open/unmerged. The following GitHub-returned commit SHAs were created during ORD-G-006:
+
+| Commit SHA | Scope / change |
+|---|---|
+| e0d7f7551f9437788bd55b9ebcddb63f2efc7a3b | Add exact planner-supplied API23 gate shell script |
+| 746c477384104451262b34910c60b1e0e1b4b674 | API23 step dispatch via bash; script path filters in push + PR |
+| 1da276b3b0740dd2293bc5b0d121e782280937c7 | Rust durable-store ENOSPC and publish-before-journal fault tests |
+| 60de362488cfb339ca02e057351d4befa621ba1d | SQMOTION v1 normative semantic contract |
+| 6468c5c7f4ff357248c6cd8d526a813ba8c23c87 | Splash Video V1 JSON manifest schema |
+| 2682a3b3628321cc3791240e01e506945f35d58c | Fault injection matrix and recovery classification |
+| d0a89d3095b3572c5d480b5df305f205702a8a51 | Crypto self-audit checklist (initial) |
+| d339b3287b0825fe96454fec17045f8e1134af9c | Correct self-audit source blob identifier |
+| 33ceeae501024123d6ce21ffe64a4e12934db278 | Idempotent same-process SQVE sink finalize |
+| 5e22c3c19b4ea5d11d08edc6e05a9e50720454b5 | Repeat-finalize + truncated terminal ciphertext tests |
+| 512f35acfd7535a90aa47ff2bc0e9f76d03c8e83 | Fix JSON Schema regex escapes; JSON parse verified |
+| 3be8b01636b6071fe0f1599a7d1865fbfc5c0b10 | Reconcile ORD-G-006 execution record |
+| 8173830cccd661ff8eba40442bc692548d5147d2 | Repeatable non-destructive crash reconciliation test |
+| 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a | Rustfmt correction for fault tests; final candidate SHA at overlay time |
+
+### ORD-G-006 exact-head workflow ledger
+
+| Workflow | Run ID | Tested SHA | Conclusion at ledger snapshot |
+|---|---:|---|---|
+| Rust contract validation | 46209992518 | 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a | SUCCESS |
+| Cross-platform Rust/KMP matrix | 46209992496 | same | IN_PROGRESS |
+| Android Vault/API36/API23 | 46209992508 | same | PENDING |
+
+Earlier exact SHA 897cde0a5e5df261a379a1b4e9c229ed42e1c363 Android run 46207110610 failed in API23 shell dispatch before provider tests; it is diagnostic evidence, not acceptance. Two consecutive API23 greens at one final SHA remain unverified.
+
+Commit granularity note: GitHub Contents API commits in this execution were applied as individual branch commits, not a single atomic G6 push. The final source commit triggers the exact-head workflow set. Do not infer that the earlier commits share the final SHA.
+
+P0 acceptance remains OPEN: service-to-durable-store finalization integration, authenticated SQAC anchor bound to final artifact/journal, non-destructive authenticated startup recovery, migration-preservation proof, and complete fault/device matrix.
