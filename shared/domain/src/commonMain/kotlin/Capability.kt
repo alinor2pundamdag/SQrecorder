@@ -15,11 +15,33 @@ public enum class RecorderFeature {
     SPEECH_TRANSCRIPTION,
 }
 
+/** Manifest-facing classification requested by ORD-G-021. */
+public enum class FeatureAvailabilityState {
+    SUPPORTED,
+    PARTIAL,
+    UNSUPPORTED,
+    NEEDS_MODEL,
+    NEEDS_PERMISSION,
+}
+
+/** Compatibility status retained by the existing FeatureAvailability value type. */
 public enum class AvailabilityStatus {
     AVAILABLE,
     LIMITED,
     UNAVAILABLE,
     UNKNOWN,
+    NEEDS_MODEL,
+    NEEDS_PERMISSION,
+    ;
+
+    public fun toManifestState(): FeatureAvailabilityState = when (this) {
+        AVAILABLE -> FeatureAvailabilityState.SUPPORTED
+        LIMITED -> FeatureAvailabilityState.PARTIAL
+        UNAVAILABLE -> FeatureAvailabilityState.UNSUPPORTED
+        UNKNOWN -> FeatureAvailabilityState.PARTIAL
+        NEEDS_MODEL -> FeatureAvailabilityState.NEEDS_MODEL
+        NEEDS_PERMISSION -> FeatureAvailabilityState.NEEDS_PERMISSION
+    }
 }
 
 public data class FeatureAvailability(
@@ -34,6 +56,8 @@ public data class FeatureAvailability(
     }
 
     public val isAvailable: Boolean get() = status == AvailabilityStatus.AVAILABLE
+
+    public val manifestState: FeatureAvailabilityState get() = status.toManifestState()
 }
 
 public data class DeviceCapability(
@@ -67,6 +91,24 @@ public interface AudioDspProvider {
 }
 
 /** Shared contract; OS probing and provider construction remain platform-owned. */
+/**
+ * Complete feature matrix for a recorder runtime. Unreported entries are UNKNOWN
+ * and are never treated as supported; adapters replace them with observed results.
+ */
+public data class FeatureAvailabilityMatrix(
+    public val entries: Map<RecorderFeature, FeatureAvailability>,
+) {
+    public fun availability(feature: RecorderFeature): FeatureAvailability =
+        entries[feature] ?: FeatureAvailability(AvailabilityStatus.UNKNOWN)
+
+    public companion object {
+        public fun unknown(): FeatureAvailabilityMatrix =
+            FeatureAvailabilityMatrix(RecorderFeature.entries.associateWith {
+                FeatureAvailability(AvailabilityStatus.UNKNOWN)
+            })
+    }
+}
+
 public interface CapabilityProbe {
     public suspend fun checkDeviceCapabilities(): DeviceCapability
     public suspend fun isFeatureAvailable(feature: RecorderFeature): FeatureAvailability
