@@ -86,3 +86,7 @@ Ledger snapshot is append-only and self-records through the commits above; its n
 - `ea14c6cc13c16cf3645a1a220db3e0f03113ae40` — 2026-11-29T00:31:39Z — Bannerism1 — docs(ledger): record latest disclosure and prior ledger commits
 - `60affce57ae7fc33ab73a642cf3522447d08c230` — 2026-11-29T00:31:51Z — Bannerism1 — docs(state): close ORD-G-004 sync with latest main SHA and PR checks
 - `eb45b51f0e7e2d5295ffe14a488f2db45bf5b0bd` — 2026-11-29T00:32:11Z — Bannerism1 — docs(audit): snapshot exact synchronized main and pending Android retry
+
+
+## Project-state snapshot commit
+- `7ad413e3b8dbbd00e79844ef70c4f9ff87574447` — 2026-11-29T00:32:30Z — Bannerism1 — docs(state): finalize ORD-G-004 main snapshot and live CI state
