@@ -13,7 +13,8 @@ Batch scope: shared recording domain contracts only. Platform behavior remains i
 - T3 controller contract: `519c6cc422ced2080d87becbb9cf5034e84a379f`
 - T4 serializable metadata: `a0fee3b272c24287aff5cc25a3137969a133c663`
 - T5 capability contracts: `a33bb20183e35686fc4e2275bf69ea440b872c2b`
-- T6 verification CI definition: pending this commit and exact-head Actions result.
+- T6 CI task-definition commit: `92106771ad40c3526c85bf0f62a8acf25f7211b6`.
+- T6 corrective verification commit: `05dc1e1159a4e92ebea7bdffd19ba6b0ee227e42` (desktop target naming, target-task corrections, Android host-test wiring, and per-recording integrity reset).
 
 ### Files added/modified
 
@@ -33,4 +34,6 @@ Batch scope: shared recording domain contracts only. Platform behavior remains i
 
 The repository snapshot did not contain `gradlew` or `gradle/wrapper/`; the checked-in CI installs Gradle 9.7.0 and invokes `gradle`. Therefore the literal local command `./gradlew :shared:domain:build` cannot be executed from this checkout without adding a wrapper (not added as unrequested bootstrap scope).
 
-Exact target compilation and tests are delegated to the existing OS-specific CI matrix, which explicitly includes named desktop JVM test/compile and existing Android-KMP dependency builds. Report CI outcomes only after querying the final commit SHA. No local Gradle execution is claimed.
+Exact target compilation and tests are delegated to the existing OS-specific CI matrix, which explicitly includes named desktop JVM test/compile and existing Android-KMP dependency builds. Exact-head verification on `05dc1e1159a4e92ebea7bdffd19ba6b0ee227e42`: Rust contract Run `46225470450` SUCCESS; cross-platform matrix Run `46225470412` SUCCESS; Android Vault Run `46225470392` has passed its Android adapter/domain host-test step and is still completing app/emulator checks. The cross-platform Gradle logs contain `BUILD SUCCESSFUL` on Linux (1m35s, 14 actionable tasks), Windows (1m45s), and macOS (2m27s). Desktop `desktopTest` passed; 32 `@Test` methods were found across `commonTest` at this SHA. No failure result is reported by these successful test tasks.
+
+The literal `./gradlew` commands were not executable because this repository SHA has no `gradlew` or `gradle/wrapper/`; CI uses installed Gradle 9.7.0 and target-specific tasks. The aggregate `:shared:domain:build` and `:shared:domain:test` task names were not invoked verbatim; target build/test tasks listed in the matrix and Android host test were executed. No local Gradle execution is claimed.

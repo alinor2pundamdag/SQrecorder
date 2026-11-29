@@ -60,3 +60,16 @@ Branch: `b4-b5-controlled-validation-candidate`
 - G9-6 final gate not started. No two Android green runs at a single final SHA. No merge.
 - G9-7 disclosure/ledger/crypto audit update pending final implementation evidence.
 - OPEN RUNS: EMPTY at this checkpoint; any new run must be polled to final under A34 before next report.
+
+
+## ORD-G-014 Batch 5 — KMP domain implementation and validation (2026-11-29)
+
+- Execution branch: `b4-b5-controlled-validation-candidate`; implementation verification SHA: `05dc1e1159a4e92ebea7bdffd19ba6b0ee227e42`.
+- Requested commit series: T1 `f1f60c41dbb5d642d45e52d59a5340e7fcf068b9`; T2 `494c491c77c9c843fc9f435af36dca0e73240d78`; T3 `519c6cc422ced2080d87becbb9cf5034e84a379f`; T4 `a0fee3b272c24287aff5cc25a3137969a133c663`; T5 `a33bb20183e35686fc4e2275bf69ea440b872c2b`; T6 CI setup `92106771ad40c3526c85bf0f62a8acf25f7211b6`; corrective validation/source commit `05dc1e1159a4e92ebea7bdffd19ba6b0ee227e42`.
+- Rust workflow `46225470450`: SUCCESS. Cross-platform KMP/Rust matrix `46225470412`: SUCCESS on exact SHA. Linux, Windows, macOS Gradle logs show BUILD SUCCESSFUL; desktopTest passes, and desktop/LinuxX64/MinGWX64/iOS arm64+simulator/macOS/watchOS device+simulator compile tasks succeeded.
+- Android Vault workflow `46225470392`: Android Vault adapter/domain host-test step SUCCESS (includes Android KMP host-test task); full app/emulator workflow was still running at ledger update. Do not treat the entire Android workflow as terminal until polled.
+- 32 commonTest `@Test` methods were inventoried at this SHA; desktopTest completed successfully with no task failure.
+- Verified repository does not contain `gradlew` or `gradle/wrapper/`; CI uses Gradle 9.7.0 installed by workflow. The literal wrapper invocation and aggregate task names `:shared:domain:build` / `:shared:domain:test` were not run verbatim; CI ran explicit target compile/test tasks instead.
+- Existing `shared/domain` module and prior session lifecycle contract were present before ORD-G-014; T1 added requested dependencies/serialization plugin and named desktop JVM target rather than duplicating the module.
+- Current scope: KMP domain only. No platform audio, UI, persistence, or crypto behavior added. PR #7 remains draft/open/unmerged.
+- Next: poll Android Vault run to terminal; resolve any remaining target/build discrepancy before calling Batch 5 fully closed.
