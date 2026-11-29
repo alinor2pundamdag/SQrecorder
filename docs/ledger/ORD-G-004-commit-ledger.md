@@ -624,3 +624,9 @@ Generated from GitHub commit history (author timestamp in UTC; author name; exac
 
 ## Ledger snapshot commit (previous snapshot)
 | `b412ae8878ac94e4565af51adbaa543388bf9d47` | 2026-11-29T00:36:03Z | Bannerism1 | docs(ledger): refresh complete main and PR commit history |
+
+
+## Governance/order/review continuation
+| `1f064be6b2b224bbed31148a0ca5a72c92b94837` | 2026-11-29T00:36:29Z | Bannerism1 | docs(ledger): record previous complete-history snapshot commit |
+| `3a2a6a9a916a2c0b8cef1ca9935f1c7fa65f6b18` | 2026-11-29T00:36:41Z | Bannerism1 | docs(orders): record ORD-G-004 execution and current exact-head gates |
+| `8d108eb1b32cbf99a4d4544cddcbdb960b9ecb0a` | 2026-11-29T00:36:43Z | Bannerism1 | docs(review): record ORD-G-004 evidence review and blockers |
