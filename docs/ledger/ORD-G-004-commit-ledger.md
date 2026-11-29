@@ -681,3 +681,13 @@ Exact candidate SHA: 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a.
 - Cross-platform run 46209992496 — SUCCESS; all 6 KMP/Rust platform jobs completed green.
 - Android run 46209992508 — PENDING/QUEUED at query. No API23 test conclusion.
 The earlier Rust failure run 46209944637 at SHA 8173830 was only a rustfmt diff in the new fault tests; corrected in commit 8c176f3e and rerun green at the final SHA.
+
+
+## ORD-G-006 final candidate SHA continuation
+
+| Commit SHA | Scope |
+|---|---|
+| 1de67f700f75a52fe9041c9ed1d0aafb9728ad91 | Git tree mode correction: .github/scripts/api23-vault-gate.sh = 100755 (verified from commit tree) |
+| bb6f0bf8e724bf7415365bd67287052453a84043 | Final source test commit; triggered all three required workflow families at exact SHA |
+
+Final-SHA run ledger (bb6f0bf8e724bf7415365bd67287052453a84043): Rust 46210234248 IN_PROGRESS; cross-platform 46210234183 QUEUED; Android 46210234217 PENDING. The previous SHA 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a passed Rust 46209992518 and cross-platform 46209992496 (all 6 jobs), but is not the final-head acceptance SHA. API23 consecutive green requirement remains open.
