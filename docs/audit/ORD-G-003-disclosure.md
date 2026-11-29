@@ -158,3 +158,13 @@ This latest overlay supersedes earlier main-head values in section 16:
 - The repository main ref at the start of this final disclosure snapshot was `60affce57ae7fc33ab73a642cf3522447d08c230`. This disclosure update is a docs-only commit and becomes main's next SHA; subsequent ledger/state commits record its metadata. The final main SHA is the exact `docs/PROJECT_STATE.md` commit reported by GitHub at order completion.
 - Candidate branch remains exact `b13c09faffc3ff46f23d4a91d531bca03ae7bb83`.
 - PR #7 Android retry attempt 2 remains in progress at API36 emulator bridge; API23 stage pending. Do not close the gate from the earlier attempt or report attempt 2 success prematurely.
+
+
+## Candidate workflow-correction snapshot — 2026-11-29
+
+- Current candidate head after the API23 workflow fix and evidence commits: `897cde0a5e5df261a379a1b4e9c229ed42e1c363` (PR #7, 344 commits, open/draft/unmerged).
+- Workflow fix `8e0be2d12f87b92e5489eb16b8d9b1074332a1c0` is CI-only: on the exact Package Manager APK-install error, bounded reboot/PM check and one retry; other test failures remain fail-fast. No product/crypto contract changed.
+- Exact-head workflows on 897cde are newly triggered: Android `46207110610` pending; cross-platform `46207110663` queued; Rust `46207110679` in progress. No new-head PASS claimed yet.
+- API23 attempt 2 on previous SHA b13c09f also failed at install with the same PM error; 0 tests started. The failure's proximate layer is confirmed, underlying system-server/AVD cause UNKNOWN. Latest exact-head rerun must verify the bounded diagnostic/recovery path.
+- Current main HEAD immediately before this disclosure overlay: `52c03ea619c6dfd9017dde79722d035fee3155ba`; this disclosure commit advances main. The final state commit SHA is recorded in the final completion report.
+- Release gates, physical-device and independent review remain open. PRs remain draft/open/unmerged.
