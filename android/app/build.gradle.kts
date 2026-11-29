@@ -24,6 +24,7 @@ android {
 }
 dependencies {
  implementation(project(":shared:domain"))
+ implementation(project(":shared:capability-system"))
  implementation(project(":shared:vault-keystore-android"))
  implementation("androidx.fragment:fragment-ktx:1.8.6")
  implementation("androidx.datastore:datastore-preferences:1.1.7")
