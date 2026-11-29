@@ -1,72 +1,57 @@
-# SQRecorder — Project State / Evidence Ledger
+# SQRecorder — ORD-G-004 project state
 
-Updated: 2026-11-29, from GitHub commit/workflow metadata. This is a remote repository audit; no local checkout or device is attached.
+Updated 2026-11-29 from GitHub repository, PR, commit and Actions APIs. Remote-only audit: no local checkout, Android device, or local build environment was available.
 
-## Exact repository heads (sync order ORD-G-004)
-| Ref | Exact SHA | State |
+## Exact refs at final sync
+| Ref | SHA | Notes |
 |---|---|---|
-| `main` | `b238b5ef0f5a063979f3875c737905d981876350` | Last synchronized HEAD before this final state update; this state commit will advance main. |
-| `b4-b5-controlled-validation-candidate` | `b13c09faffc3ff46f23d4a91d531bca03ae7bb83` | PR #7 head; not merged. |
+| main (last synchronized parent) | `69cda6b64d70f101d9d45df7845f5e5d9998eeab` | This state update advances main; final resulting SHA is returned in the execution report. |
+| `b4-b5-controlled-validation-candidate` | `897cde0a5e5df261a379a1b4e9c229ed42e1c363` | PR #7 current head, not merged. |
+| PR #2 head | `d2a2489fe533a4b751fdcd5786977fd1b7687627` | B4 foundation PR, not merged. |
 
-Git metadata date authority: main's pre-state commit `1ca46e8413759e595c94b49f3df9444c02bf0ee7` was authored 2026-11-27T05:55:25Z. ORD-G-004 documentation commits are dated 2026-11-29T00:27:46Z–00:28:03Z. The full exact main linear history (23 commits), subsequent ORD-G-004 main commits through `52e8f7cada13547d57cd4a5f1aa2e1ae1850c969`, and the 32 candidate commits newer than stale anchor `5806f784325e4e7fda7b7ec566ca6ae1ad04190e` are recorded in `docs/ledger/ORD-G-004-commit-ledger.md`.
+## ORD-G-004 work completed
+- Main governance bootstrap: AGENTS `81d3bae73427581e6f844cb9355ec28c72fab7df`; ORDERS `358971432416ebaf56f32cc9a4bcb95db4f7424a`; AMENDMENTS `28c1ddebe2012bcded4792277e3e8549e7150bbb`; REVIEWS `24382061ef83272fac947ea0ac058d60243d8eba`; MASTER_PLAN placeholder `81094dfb2762f0a7e65b28ff5aa54fe78e0318df`.
+- Main README factual rewrite: `75fa18d36120eb16edf7832491a9ad81e5eab4d9`. Clearly separates Rust-only main from Android/KMP candidate code; no false shipped features.
+- Current 16-section ORD-G-003 report: `docs/audit/ORD-G-003-disclosure.md`, refreshed through candidate SHA 897cde0.
+- Complete Git metadata ledger: `docs/ledger/ORD-G-004-commit-ledger.md`: current main history snapshot, all 218 PR #2 commits, all 344 PR #7 candidate-exclusive commits, exact author date/author/subject. PR7 set was reconstructed by branch-history difference (559 candidate commits minus 219 B4-base history = 344), matching GitHub PR metadata; not truncated to REST's 250-commit PR endpoint.
+- ORD-G-004 execution/review appended to `docs/ORDERS.md` and `docs/REVIEWS.md`. Commit chronology comes from Git metadata, not chat memory.
 
-## ORD-G-004 execution record
-- Governance bootstrap on main: AGENTS `81d3bae73427581e6f844cb9355ec28c72fab7df`; ORDERS `358971432416ebaf56f32cc9a4bcb95db4f7424a`; AMENDMENTS `28c1ddebe2012bcded4792277e3e8549e7150bbb`; REVIEWS `24382061ef83272fac947ea0ac058d60243d8eba`; MASTER_PLAN placeholder `81094dfb2762f0a7e65b28ff5aa54fe78e0318df`.
-- README honesty rewrite: `75fa18d36120eb16edf7832491a9ad81e5eab4d9`. It now separates Rust-only main from candidate branch KMP/Android work and removes false shipped-feature claims.
-- Current 16-section ORD-G-003 disclosure committed on main: `653605ed31a06113111c1f9bc48d79003b3d890e`.
-- Commit metadata ledger committed on main: `f8f6dd68dd3055ef89d1015f7b1e3d9209d0ed11`; ledger extensions `33b16221a93d0e6aaf9e0e6ea7b2c5e48419c200`, `018e2dada949a4fd7e0f4f0111b7511c958a729f`, `ea14c6cc13c16cf3645a1a220db3e0f03113ae40`, `a809476565575812ba1570dc2780128383b3b208`.
-- Latest disclosure refresh: `eb45b51f0e7e2d5295ffe14a488f2db45bf5b0bd`.
-- Original planner ORD-G-001, canonical master plan, A1–A33 source texts: UNKNOWN/not supplied. Files state this explicitly; no fabricated canonical plan or amendment.
+## Governance unknowns
+Original canonical ORD-G-001, planner-authored MASTER_PLAN and A1–A33 are not present in inspected repository records. They are explicitly marked UNKNOWN/noncanonical; none were fabricated. Planner input remains required.
 
-## Exact-head CI truth (candidate SHA b13c09f)
-| Workflow | Run ID | Conclusion | Evidence |
-|---|---:|---|---|
-| Rust contract validation | `46158629269` | SUCCESS | Exact candidate SHA |
-| Cross-platform contract matrix | `46158629266` | SUCCESS, 6/6 jobs | Exact candidate SHA; Rust/KMP Linux/macOS/Windows |
-| Android Vault | `46158629178` | Attempt 1 FAILURE; attempt 2 IN_PROGRESS (job 141170202681; through app assemble/unit and API emulator startup PASS; API36 bridge test still running, API23 step pending) | Exact candidate SHA; attempt-2 job `141170202681` |
+## Exact-head CI — candidate SHA 897cde0
+| Workflow | Run | Last observed conclusion/status |
+|---|---:|---|
+| Rust contract validation | `46207110679` | PASS |
+| Cross-platform Rust/KMP matrix | `46207110663` | IN_PROGRESS |
+| Android Vault/app/API emulator | `46207110610` | PENDING |
 
-Attempt 1 Android failure, job `141022338279`: API23 connected device test could not install the AndroidTest APK; log reports `Failed to create install session with pm install-create ...`, `Could not access the Package Manager. Is the system running?`, cleanup `DELETE_FAILED_INTERNAL_ERROR`, and 0 tests started. App assemble/unit and API36 bridge steps passed. Root cause is **not proven to be source code**. Hypothesis only: API23 emulator Package Manager/install-session state instability. Rerun/clean emulator diagnostics are required. No contract edit or workaround was made for this failure.
+No acceptance claim until all three finish on this exact SHA.
 
-## PR evidence
-- PR #2: open, draft, unmerged; head `d2a2489fe533a4b751fdcd5786977fd1b7687627`; base `main`.
-- PR #7: open, draft, unmerged; head `b13c09faffc3ff46f23d4a91d531bca03ae7bb83`; base `b4-hardening-approved-foundation`.
-- No PR merged and no release acceptance granted.
+## API23 failure, root cause, correction
+Previous candidate SHA `b13c09faffc3ff46f23d4a91d531bca03ae7bb83`:
+- Android run `46158629178`, attempts 1 and 2 both failed at API23 connected AndroidTest APK installation, before test execution (0 tests).
+- Exact attempt-2 log: `Failed to install split APK(s)`; `pm install-create -r -t -S 2703868` returned `Could not access the Package Manager. Is the system running?`; cleanup `DELETE_FAILED_INTERNAL_ERROR`.
+- Proximate cause confirmed: API23 emulator Package Manager/install-session unavailable. Deeper system_server/AVD cause UNKNOWN; boot/state instability is a hypothesis, not a source-code diagnosis.
+- CI-only correction commit `8e0be2d12f87b92e5489eb16b8d9b1074332a1c0`: logs failure, performs one bounded emulator reboot + PM health check, retries only this exact install infrastructure signature; all other test failures remain fail-fast. Evidence commits `efd29ed288084c3e001c05360e482cb873accfbe`, `897cde0a5e5df261a379a1b4e9c229ed42e1c363`. New exact-head Android run is pending; fix is not yet CI-verified.
 
-## 16-section current disclosure
-`docs/audit/ORD-G-003-disclosure.md` reflects the inspected main and candidate heads, current CI results and release blockers. It contains all ORD-G-003 sections 1–16; unknowns are explicit.
+## PR state and checks
+- PR #2: open/draft/unmerged. Exact head `d2a2489`; Rust `46125029075` PASS, matrix `46125029025` PASS, Android `46125029053` PASS on that head.
+- PR #7: open/draft/unmerged. Exact head `897cde0`; Rust `46207110679` PASS, matrix `46207110663` in progress, Android `46207110610` pending.
+- No merge, release approval, or acceptance gate waiver.
 
-## Release status / remaining
-**NOT 100% / NOT RELEASE-READY.** Android API23 gate must close on exact final SHA; authenticated SQJ→SQVE v2 finalization/recovery, crash/fault matrix, independent crypto review, physical-device tests, other platform providers/apps, signing/SBOM/provenance, and canonical planner governance remain open. Batch percentage/ETA: UNKNOWN; no defensible denominator/schedule available.
+## Release status and remaining work
+**NOT 100% / NOT release-ready.** Need exact-head matrix + Android API23 retry gate; authenticated SQJ→SQVE v2 finalization/recovery; crash/fault matrix; independent crypto review; physical Android device validation; Apple and other platform app/provider acceptance; signing/SBOM/provenance/reproducible release; canonical planner governance. Batch percentages/ETA UNKNOWN because no approved denominator/schedule was verified.
 
 ## Planner questions
-1. Restore or confirm the canonical ORD-G-001, master plan, and A1–A33.
-2. Confirm first-release platform gate scope beyond Android.
-3. Confirm SQMOTION/splash deliverable scope and release batch.
-4. Review the API23 emulator failure classification after attempt 2 and approve the acceptance evidence.
-5. Provide/record independent crypto review and physical-device acceptance criteria.
+1. Restore/confirm canonical ORD-G-001, MASTER_PLAN and A1–A33.
+2. Confirm first-release platform gates beyond Android.
+3. Confirm SQMOTION/splash release scope.
+4. Review API23 failure classification after workflow correction.
+5. Provide independent crypto review and physical-device acceptance criteria.
 
-## Ledger maintenance rule
-Every main-history commit is enumerated in the linked commit ledger with Git author timestamp (UTC), author, SHA and exact subject. The ledger records the scoped candidate delta since the prior verified session anchor; it does not claim to inventory every commit on every branch. When this state file is updated, append the new commit metadata in a subsequent ledger/state update; do not fabricate timestamps or self-reference a commit before Git returns its SHA.
+## Log-access failure record
+Earlier active-run log fetch returned GitHub 404 `BlobNotFound: The specified blob does not exist`; hypothesis was logs are published only after completion. The run later completed and logs were retrieved successfully. No silent workaround was applied.
 
-
-## ORD-G-004 live rerun update
-GitHub attempt 2 run `46158629178`, job `141170202681`, exact SHA `b13c09faffc3ff46f23d4a91d531bca03ae7bb83`. Latest job query showed steps 1–8 completed successfully (checkout, JDK, SDK, Gradle, Rust targets/JNI, Android host tests); step 9 Android app assemble/unit was IN_PROGRESS; emulator/API23 steps not yet started. No conclusion yet. Current main synchronized parent SHA before this state update: `33b16221a93d0e6aaf9e0e6ea7b2c5e48419c200`; resulting commit SHA is returned by GitHub and recorded in final report.
-
-
-## ORD-G-004 final live check (last query)
-- Current synchronized main parent: `ea14c6cc13c16cf3645a1a220db3e0f03113ae40`; final state commit advances main; exact resulting SHA is in the GitHub response/final report.
-- Candidate PR #7 remains `b13c09faffc3ff46f23d4a91d531bca03ae7bb83`.
-- PR #2 exact-head checks at `d2a2489fe533a4b751fdcd5786977fd1b7687627`: Rust `46125029075` PASS; matrix `46125029025` PASS; Android `46125029053` PASS.
-- PR #7 Android rerun attempt 2 `46158629178`, job `141170202681`, last queried IN_PROGRESS at API36 device test; API23 stage not yet reached. Do not label it PASS or final.
-- Latest ledger extension commit metadata: `ea14c6cc13c16cf3645a1a220db3e0f03113ae40` — 2026-11-29T00:31:39Z, Bannerism1, `docs(ledger): record latest disclosure and prior ledger commits`.
-
-
-## Final ORD-G-004 sync check
-- Latest synchronized main parent: `a809476565575812ba1570dc2780128383b3b208`; final state commit advances main and is the exact final HEAD returned to the user.
-- Current disclosure overlay: `eb45b51f0e7e2d5295ffe14a488f2db45bf5b0bd`; 16 sections retained, final overlay identifies the main/candidate snapshot and unresolved gates.
-- Latest ledger commit metadata: `a809476565575812ba1570dc2780128383b3b208` — 2026-11-29T00:32:19Z, Bannerism1, `docs(ledger): append final state and disclosure snapshot commits`.
-- PR #7 Android run `46158629178`, attempt 2, job `141170202681`: last API query IN_PROGRESS on API36 emulator Vault bridge; API23 gate has not started. The rerun is still live in GitHub; no result invented.
-
-
-## ORD-G-004 failure-protocol note
-Attempt-2 job log retrieval while the GitHub job is still active returned exact API error: `NOT_FOUND / HTTP 404 / BlobNotFound: The specified blob does not exist` (GitHub timestamp `2026-11-29T00:32:43Z`). This is a log-download availability error, not a job conclusion. Hypothesis: GitHub has not published the downloadable log blob until the running job completes. No retry loop, code change, or workflow workaround was applied. Job status remains whatever the latest jobs endpoint reports; API23 is not claimed executed until its step starts.
+## Main commit-ledger checkpoint
+Latest ledger commit before this state update: `69cda6b64d70f101d9d45df7845f5e5d9998eeab` (2026-11-29T00:36:51Z, Bannerism1, `docs(ledger): record ORD-G-004 order and review commit metadata`). This state commit becomes the final main SHA and is listed in the execution report.
