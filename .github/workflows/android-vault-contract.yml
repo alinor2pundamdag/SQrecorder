@@ -154,49 +154,7 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 900
           emulator-options: "-no-window -no-audio -no-boot-anim -camera-back none"
-          script: |
-            set -uo pipefail
-            LOG="${RUNNER_TEMP:-/tmp}/api23-connected-test.log"
-            adb shell locksettings set-pin 1234
-            # Do not start auth-required device tests if emulator credential provisioning failed.
-            if ! adb shell locksettings verify 1234 >/dev/null 2>&1; then
-              echo "API23 TEST-ENVIRONMENT FAILURE: secure lock-screen credential could not be verified."
-              adb shell locksettings get-disabled 2>&1 || true
-              adb shell dumpsys trust 2>&1 | tail -n 80 || true
-              exit 1
-            fi
-            pm_signature() {
-              grep -Eqi "Could not access the Package Manager|Failed to install split APK|Failed to create install session|DELETE_FAILED_INTERNAL_ERROR|INSTALL_FAILED_(INTERNAL_ERROR|INSUFFICIENT_STORAGE)" "$LOG"
-            }
-            for attempt in 1 2 3 4; do
-              if gradle :shared:vault-keystore-android:connectedAndroidDeviceTest --no-daemon --max-workers=2 2>&1 | tee "$LOG"; then
-                exit 0
-              fi
-              if ! pm_signature; then
-                echo "API23 TEST FAILURE (not classified as Package Manager infrastructure debt); failing without retry."
-                exit 1
-              fi
-              if [ "$attempt" -lt 4 ]; then
-                delay=$((attempt * 30))
-                echo "API23 INFRA-DEBT: Package Manager APK installation failure; retry $((attempt + 1))/4 after ${delay}s."
-                sleep "$delay"
-                adb shell service check package || true
-                adb shell pm list packages >/dev/null 2>&1 || true
-              else
-                {
-                  echo "### API23 INFRA-DEBT"
-                  echo "Package Manager split-APK installation failed after 4 attempts (30s/60s/90s backoff)."
-                  echo "This is an infrastructure gate failure, not a crypto test result. Do not treat API23 as passed."
-                  echo 'Last 50 log lines:'
-                  echo '```text'
-                  tail -n 50 "$LOG"
-                  echo '```'
-                } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
-                echo "API23 INFRA-DEBT: Package Manager installation failure persisted after bounded retries."
-                tail -n 50 "$LOG"
-                exit 1
-              fi
-            done
+          script: bash .github/scripts/api23-vault-gate.sh
 
       - name: Upload Android unit-test reports on success or failure
         if: always()
