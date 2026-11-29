@@ -5,7 +5,7 @@ Updated: 2026-11-29, from GitHub commit/workflow metadata. This is a remote repo
 ## Exact repository heads (sync order ORD-G-004)
 | Ref | Exact SHA | State |
 |---|---|---|
-| `main` | `ea14c6cc13c16cf3645a1a220db3e0f03113ae40` | Last synchronized HEAD before final state update; this state commit will advance main. |
+| `main` | `a809476565575812ba1570dc2780128383b3b208` | Last synchronized HEAD before final state update; this state commit will advance main. |
 | `b4-b5-controlled-validation-candidate` | `b13c09faffc3ff46f23d4a91d531bca03ae7bb83` | PR #7 head; not merged. |
 
 Git metadata date authority: main's pre-state commit `1ca46e8413759e595c94b49f3df9444c02bf0ee7` was authored 2026-11-27T05:55:25Z. ORD-G-004 documentation commits are dated 2026-11-29T00:27:46Z–00:28:03Z. The full exact main linear history (23 commits), subsequent ORD-G-004 main commits through `52e8f7cada13547d57cd4a5f1aa2e1ae1850c969`, and the 32 candidate commits newer than stale anchor `5806f784325e4e7fda7b7ec566ca6ae1ad04190e` are recorded in `docs/ledger/ORD-G-004-commit-ledger.md`.
@@ -14,8 +14,8 @@ Git metadata date authority: main's pre-state commit `1ca46e8413759e595c94b49f3d
 - Governance bootstrap on main: AGENTS `81d3bae73427581e6f844cb9355ec28c72fab7df`; ORDERS `358971432416ebaf56f32cc9a4bcb95db4f7424a`; AMENDMENTS `28c1ddebe2012bcded4792277e3e8549e7150bbb`; REVIEWS `24382061ef83272fac947ea0ac058d60243d8eba`; MASTER_PLAN placeholder `81094dfb2762f0a7e65b28ff5aa54fe78e0318df`.
 - README honesty rewrite: `75fa18d36120eb16edf7832491a9ad81e5eab4d9`. It now separates Rust-only main from candidate branch KMP/Android work and removes false shipped-feature claims.
 - Current 16-section ORD-G-003 disclosure committed on main: `653605ed31a06113111c1f9bc48d79003b3d890e`.
-- Commit metadata ledger committed on main: `f8f6dd68dd3055ef89d1015f7b1e3d9209d0ed11`; ledger extensions `33b16221a93d0e6aaf9e0e6ea7b2c5e48419c200`, `018e2dada949a4fd7e0f4f0111b7511c958a729f`, `ea14c6cc13c16cf3645a1a220db3e0f03113ae40`.
-- Latest disclosure refresh: `55c9723abdf4645f190e63a0549d41caa0e8b90a`.
+- Commit metadata ledger committed on main: `f8f6dd68dd3055ef89d1015f7b1e3d9209d0ed11`; ledger extensions `33b16221a93d0e6aaf9e0e6ea7b2c5e48419c200`, `018e2dada949a4fd7e0f4f0111b7511c958a729f`, `ea14c6cc13c16cf3645a1a220db3e0f03113ae40`, `a809476565575812ba1570dc2780128383b3b208`.
+- Latest disclosure refresh: `eb45b51f0e7e2d5295ffe14a488f2db45bf5b0bd`.
 - Original planner ORD-G-001, canonical master plan, A1–A33 source texts: UNKNOWN/not supplied. Files state this explicitly; no fabricated canonical plan or amendment.
 
 ## Exact-head CI truth (candidate SHA b13c09f)
@@ -59,3 +59,10 @@ GitHub attempt 2 run `46158629178`, job `141170202681`, exact SHA `b13c09faffc3f
 - PR #2 exact-head checks at `d2a2489fe533a4b751fdcd5786977fd1b7687627`: Rust `46125029075` PASS; matrix `46125029025` PASS; Android `46125029053` PASS.
 - PR #7 Android rerun attempt 2 `46158629178`, job `141170202681`, last queried IN_PROGRESS at API36 device test; API23 stage not yet reached. Do not label it PASS or final.
 - Latest ledger extension commit metadata: `ea14c6cc13c16cf3645a1a220db3e0f03113ae40` — 2026-11-29T00:31:39Z, Bannerism1, `docs(ledger): record latest disclosure and prior ledger commits`.
+
+
+## Final ORD-G-004 sync check
+- Latest synchronized main parent: `a809476565575812ba1570dc2780128383b3b208`; final state commit advances main and is the exact final HEAD returned to the user.
+- Current disclosure overlay: `eb45b51f0e7e2d5295ffe14a488f2db45bf5b0bd`; 16 sections retained, final overlay identifies the main/candidate snapshot and unresolved gates.
+- Latest ledger commit metadata: `a809476565575812ba1570dc2780128383b3b208` — 2026-11-29T00:32:19Z, Bannerism1, `docs(ledger): append final state and disclosure snapshot commits`.
+- PR #7 Android run `46158629178`, attempt 2, job `141170202681`: last API query IN_PROGRESS on API36 emulator Vault bridge; API23 gate has not started. The rerun is still live in GitHub; no result invented.
