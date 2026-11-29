@@ -86,3 +86,8 @@ Wait for exact-head matrix/Android runs; diagnose any failure and commit only ro
 ## ORD-G-006 exact-head CI delta
 
 At candidate SHA 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a, Rust run 46209992518 and cross-platform run 46209992496 both completed SUCCESS (six platform jobs green). Android run 46209992508 remained PENDING/QUEUED at last poll. No API23 pass or two-run acceptance is recorded. The only Rust failure on previous candidate SHA 8173830cccd661ff8eba40442bc692548d5147d2 was cargo fmt --check; corrected in 8c176f3e and verified green.
+
+
+## ORD-G-006 final candidate head (latest)
+
+Final candidate SHA bb6f0bf8e724bf7415365bd67287052453a84043. Git tree verification confirms .github/scripts/api23-vault-gate.sh mode 100755. Final exact-SHA workflow IDs: Rust 46210234248 IN_PROGRESS; cross-platform 46210234183 QUEUED; Android 46210234217 PENDING. Earlier SHA 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a passed Rust and the 6-job matrix, but that is not final-head evidence. API23 two-run acceptance and G6-2 authenticated finalization/recovery remain open.
