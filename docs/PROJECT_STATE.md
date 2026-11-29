@@ -39,3 +39,11 @@ Branch: `b4-b5-controlled-validation-candidate`
 - Classification: likely native ABI/linkage incompatibility at API 23; not a PM signature error. Root cause/fix NOT YET CONFIRMED. No retry or crypto workaround applied.
 - OPEN RUNS: **EMPTY** as of this closure. This run is terminal and must not be carried into the next session as open.
 - Artifact ZIP digest: `sha256:7e3cfde5ead6a9d19bca61af591ba32c0aaca1e5b849e9fac5ff5fff9f95b6a0`.
+
+## ORD-G-008 G8-1 root-cause correction checkpoint
+
+- Source fix commit: `7810691ea8ece6dd4652b64d069767a2c0e71f36` (API 23 NDK clang linkers for both Rust JNI ABIs; retains 16 KiB LOAD alignment requirement).
+- PR #7 head confirmed at this SHA on 2026-11-29. Commit workflow/status lookup returned no run/status IDs at the last poll; classify exact-head CI as NOT YET OBSERVED / UNVERIFIED, not green. When a run ID appears, close it under A34 before delivery.
+- G8-2 implementation is paused at a normative source/spec mismatch: canonical SQVE v2 footer in `docs/security/sqve-v2-envelope-design.md` and `core/vault-crypto/src/v2.rs` is 56 bytes with a SHA-256 stream digest; source explicitly says this digest is not a MAC and authenticity is header MAC + chunk AEAD. No footer MAC exists to cover A35 TLV as written. The source header also contains a single u16 version=2, not a distinct profile minor field. Do not invent/repurpose a MAC or version field. Planner clarification required before changing cryptographic wire bytes.
+- No G8-2 commitment persistence, G8-3 service auth-context/finalization wiring, G8-4 migration E2E, G8-5 fault matrix, or G8-6 final gate is claimed complete. PR #7 stays draft/open/unmerged.
+- OPEN RUNS: EMPTY as of the observed lookup; exact-head run for fix SHA is not yet returned by workflow/status connector.
