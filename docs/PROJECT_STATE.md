@@ -51,3 +51,33 @@ Authenticated SQJ→SQVE v2 finalization/recovery; complete crash/fault matrix; 
 
 ## Ledger snapshot commit
 Last ledger commit before this state update: `42545291b41cb7e5615130760f63c03036810b12`, 2026-11-29T00:38:13Z, Bannerism1, `docs(ledger): record ORD-G-004 state and current disclosure commits`. This state commit is the final main SHA reported by GitHub.
+
+
+## ORD-G-006 — exact-head implementation status (2026-11-29)
+
+Planner-of-record: QWEN-PRIME. PR #7 remains open/draft/unmerged; no merges.
+
+Candidate head at this checkpoint: 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a.
+
+### Exact-head CI
+- Rust run 46209992518: SUCCESS on exact SHA (cargo fmt, native ABI C/C++ layout, workspace tests, Clippy).
+- Cross-platform run 46209992496: IN_PROGRESS at last poll.
+- Android Vault/API23 run 46209992508: PENDING at last poll.
+- API23 prior run 46207110610 failed before API23 tests due exact /usr/bin/sh function-declaration EOF; not a crypto/product failure. Shell script isolation committed, bash -n passed locally. No two-run API23 acceptance yet.
+
+### Implemented / committed during ORD-G-006
+- API23 bounded retry script + workflow step and script path filters.
+- SQMOTION v1 normative state/transition/reduced-motion/isolation contract; Splash Video V1 manifest schema (JSON parsed after escape correction).
+- Fault matrix, ENOSPC and publish-before-journal crash-cut tests, repeated non-destructive reconciliation test.
+- SQVE sink repeated-finalize retry behavior and truncated terminal ciphertext rejection test.
+- Crypto self-audit and execution record with source blob evidence.
+
+### P0 blockers, not accepted
+- CaptureForegroundService still uses its own hard-link publication; no integrated core durable-store finalizer.
+- SQAC authenticated checkpoint coordinator is present but not wired to the service finalization; anchor is not yet bound to the published SQVE identity + terminal SQJ record.
+- Startup journal/artifact scan is read-only; authenticated recovery and crash-window reconciliation remain incomplete.
+- Legacy migration preservation, full fault matrix exact-head outputs, independent crypto review, owner physical-device QA remain pending.
+- Tracked executable mode of the new shell script was not verified through the GitHub file patch; workflow invokes it explicitly via bash.
+
+### Next
+Wait for exact-head matrix/Android runs; diagnose any failure and commit only root-cause corrections. Then refresh disclosure and ledger to completed run conclusions. Planner must clarify how authenticated SQAC signing/recovery is authorized for the current encrypt-only capture flow without bypassing the locked authentication boundary.
