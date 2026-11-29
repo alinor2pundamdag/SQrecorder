@@ -37,3 +37,14 @@ Received 2026-11-29. Planner-of-record: QWEN-PRIME. Implementer: execution agent
 - G5-6: refresh 16-section disclosure and ledger to exact new heads.
 Release scope Android only; API23 + API36 emulator and owner physical device. Wear/Windows are post-1.0. Crypto self-audit and device QA checklist required; owner QA includes screen-off 30s capture, route change, force-stop recovery, ENOSPC, Vault lock/unlock and quick capture, backup/restore, TalkBack, arm64 16KB install/run. Independent review = planner evidence audit + owner sign-off.
 No merge. No contract change beyond this order. Stop on errors and report exact output/hypothesis.
+
+
+## ORD-G-006 — Exact CI shell fix + P0 security batch + single exact-head gate
+Received 2026-11-29. Planner-of-record: QWEN-PRIME. Implementer: execution agent.
+- G6-1: API23 script moved to .github/scripts/api23-vault-gate.sh using planner-supplied exact contents; API23 workflow step invokes bash script; add script glob to push.paths and pull_request.paths. CI-only change.
+- G6-2: Vault per-chunk AEAD/no plaintext disk staging; authenticated SQJ→SQVE v2 durable/idempotent finalization and signed completion anchor; idempotent non-destructive startup recovery; host/unit tests for tamper, truncated chunk, double-finalize and crash recovery.
+- G6-3: crash-cut, ENOSPC, force-stop, sink failure, queue-overrun matrix; each must define CLEAN/WARNING/KNOWN_GAP/UNKNOWN and recovery behavior; tests/results required.
+- G6-4: SQMOTION v1 normative semantic states/tokens/transitions/reduced-motion/isolation + Splash Video V1 manifest schema; contracts only, owner supplies asset.
+- G6-5: final candidate commit must trigger Rust, cross-platform and Android workflows on exact same SHA. API23 requires two consecutive green Android runs on identical SHA; second must be a new run ID. If PM signature recurs twice after bounded retry, record CI-infrastructure debt and diagnostics; request planner approval before runner/image change. No crypto/product alteration for infra failure.
+- G6-6: refresh 16-section disclosure, commit ledger and crypto checklist to final exact refs/run conclusions.
+No merge. No contract changes beyond ORD-G-005 canonical baseline. Failure protocol: stop on exact error, label hypothesis, no silent workaround. Keep PRs draft/open/unmerged.
