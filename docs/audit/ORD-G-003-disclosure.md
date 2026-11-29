@@ -140,3 +140,14 @@ This overlay supersedes the earlier section 16 main-SHA snapshot above:
 - Exact candidate Rust run `46158629269` PASS and matrix `46158629266` PASS (6/6). Android run `46158629178` attempt 1 failed API23 emulator package installation; attempt 2/job `141170202681` was still IN_PROGRESS at last API query. Do not report green until final conclusion.
 - Governance bootstrap and README commits are on main; original ORD-G-001/master-plan/A1–A33 remain unavailable and explicitly noncanonical.
 - No merge, protocol change, physical-device acceptance, security-review signoff, or release approval occurred.
+
+
+## Final ORD-G-004 head refresh — 2026-11-29
+
+This latest overlay supersedes earlier main-head values in section 16:
+- Main HEAD immediately before this disclosure update: `018e2dada949a4fd7e0f4f0111b7511c958a729f`; the update's returned commit becomes the next main HEAD.
+- Candidate PR #7 exact head: `b13c09faffc3ff46f23d4a91d531bca03ae7bb83`; PR open/draft/unmerged.
+- PR #2 exact head: `d2a2489fe533a4b751fdcd5786977fd1b7687627`; exact-head runs Rust `46125029075` PASS, matrix `46125029025` PASS, Android `46125029053` PASS. PR remains open/draft/unmerged.
+- PR #7 exact-head Rust `46158629269` PASS and matrix `46158629266` PASS 6/6. Android `46158629178` attempt 2/job `141170202681` last observed IN_PROGRESS at API36 emulator bridge step; API23 step not yet reached. Attempt 1 failed before test start at API23 APK install/Package Manager. This overlay does not claim attempt 2 passed.
+- Main governance and README honesty commits are in place; canonical ORD-G-001, master plan and A1–A33 remain UNKNOWN.
+- Acceptance remains blocked: authenticated lifecycle/recovery, complete fault matrix, independent security review, physical device, and platform/release gates. No PR merged or contract changed.
