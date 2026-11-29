@@ -27,3 +27,18 @@ Scope: candidate b4-b5-controlled-validation-candidate; static review of source 
 - core/native-abi/src/bounded_capture.rs — blob 006efcf7de501b3ad02cebdccc104978f274fa55
 
 Decision: G6-2 is not complete until service-to-durable-store finalization is integrated, SQAC is bound to exact SQJ head and published SQVE identity, recovery is idempotent/non-destructive, and missing tests run green on final candidate SHA.
+
+
+## ORD-G-007 delta — deferred-anchor controls (not yet release-verified)
+
+| Control | Status | Evidence |
+|---|---|---|
+| Locked Quick Capture may publish encrypted SQVE before authentication | PLANNER-APPROVED POLICY; implementation gate open | ORD-G-007 R1/R4; service currently public-key wraps per-recording DEK and encrypts without auth. |
+| Publish commitment over canonical SQVE identity + chunk root + SQJ terminal reference | NOT IMPLEMENTED / P0 | No commitment bytes persisted in both SQVE manifest and terminal SQJ record; no conformance test. Cannot claim commitment-bound publication. |
+| SQAC signing deferred until authenticated session | COORDINATOR EXISTS; AUTH-OPEN WIRING ABSENT | SqjAuthenticatedCheckpointCoordinator + AndroidJournalAnchorSigner require VaultAuthContext; app has no verified context issuance/open path exposed to this service. No context is fabricated or cached. |
+| anchor_state PENDING/ANCHORED/FAILED orthogonal to integrity | DOMAIN CONTRACT + UNIT TEST COMMITTED | VaultAnchorState.kt blob from commit 20b47104b0197eba250a1443ff1b05d1d7cc78a5; VaultAnchorStateTest.kt commit fd121cbc6207f1fb352e99526fda1fe0460e785b. UI/library projection is not yet wired. |
+| Expired auth context does not fail durable encrypted publish | NOT INTEGRATED / TEST PENDING | Capture currently has no optional one-shot auth-context finalization contract; finalization is not separated into publish vs seal transactions. |
+| Authenticated recovery verifies commitment and appends missing anchors only | NOT IMPLEMENTED / P0 | Startup inspectUnfinishedCaptureJournals() remains read-only. No commitment verification or SQAC recovery append path. |
+| Anchor deferral threat model | COMMITTED | docs/security/anchor-deferral-threat-model.md, commit 218ba5925bf4f62d74688c7a8be031863b2f99ed. |
+
+ORD-G-007 G7-1 exact failure/fix evidence: run 46210234217, job 141182891076, Kotlin compilation failed before unit tests; corrected sink in 5ebd0c3a98eaa3412333299a4585a1ca79af5570. Android rerun 46211125233 was still IN_PROGRESS at last poll. This checklist remains implementer self-audit; planner review and device sign-off are pending.
