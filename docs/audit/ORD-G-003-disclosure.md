@@ -177,3 +177,17 @@ This latest overlay supersedes earlier main-head values in section 16:
 - Exact candidate Rust run `46207110679`: PASS; cross-platform matrix `46207110663`: PASS; Android Vault `46207110610`: PENDING/QUEUED at last query.
 - API23 previous-head failures (attempts 1 and 2) are confirmed Package Manager APK-install failures before tests (0 tests). CI-only bounded reboot/PM health/diagnostic correction is commit `8e0be2d12f87b92e5489eb16b8d9b1074332a1c0`; current Android run will verify it. Workflow recovery shell passed local `bash -n`; no emulator pass yet.
 - Current PR #2 exact head has all three runs PASS; PR #2 and #7 remain draft/open/unmerged. No merge/release acceptance or contract change.
+
+
+## ORD-G-006 execution overlay — candidate exact SHA 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a
+
+This overlay updates status only; it does not supersede or waive any of the 16 underlying disclosure sections.
+
+- PR #7 candidate SHA: 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a; PR remains OPEN / DRAFT / UNMERGED.
+- G6-1 CI shell split fix committed (script + workflow). API23 prior run 46207110610/job 141173880326 failed before test execution with exact /usr/bin/sh function-declaration EOF; local bash -n passed. No product crypto failure was observed.
+- G6-2 source audit: encrypted chunk writer and append-only SQJ exist; sink repeated-finalize and truncated-final-chunk tests added. P0 remains OPEN: CaptureForegroundService is not integrated with the Rust durable publisher or SQAC signed-anchor coordinator; startup recovery remains read-only; migration preservation and authenticated crash recovery lack proof.
+- G6-3 added ENOSPC and publish-before-journal crash-cut Rust tests plus a fault matrix. Native queue overflow/contended-producer tests exist. Exact-head outputs pending at this overlay.
+- G6-4 SQMOTION v1 spec and Splash Video V1 JSON schema committed; JSON schema was parsed after regex escape correction. No video asset created.
+- Exact final SHA checks: Rust run 46209992518 SUCCESS (rustfmt, native ABI C/C++ contracts, workspace tests, Clippy). Cross-platform run 46209992496 IN_PROGRESS. Android run 46209992508 PENDING/QUEUED. These are push-triggered runs on the exact SHA above.
+- Two consecutive API23 green runs at the same final SHA are NOT established. The corrected Android workflow must complete; a distinct second run ID is still required.
+- PR #2/#7 remain draft/open/unmerged. No device QA, independent crypto review, release acceptance or gate waiver is claimed.
