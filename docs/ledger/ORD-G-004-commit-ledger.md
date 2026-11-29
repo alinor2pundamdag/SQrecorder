@@ -691,3 +691,21 @@ The earlier Rust failure run 46209944637 at SHA 8173830 was only a rustfmt diff 
 | bb6f0bf8e724bf7415365bd67287052453a84043 | Final source test commit; triggered all three required workflow families at exact SHA |
 
 Final-SHA run ledger (bb6f0bf8e724bf7415365bd67287052453a84043): Rust 46210234248 IN_PROGRESS; cross-platform 46210234183 QUEUED; Android 46210234217 PENDING. The previous SHA 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a passed Rust 46209992518 and cross-platform 46209992496 (all 6 jobs), but is not the final-head acceptance SHA. API23 consecutive green requirement remains open.
+
+
+## ORD-G-006 main governance/evidence commits
+
+| Commit SHA | Main-branch artifact |
+|---|---|
+| 56fb618a12b366335e50130c493913eaf9480ee4 | ORD-G-006 order registered in docs/ORDERS.md |
+| 98beae35ca82d523d757f172a4735ae4933822b0 | Initial G6 disclosure overlay |
+| 5d420e758d877533257a32f9e8fa308f4529365b | Matrix run conclusion overlay |
+| 5fbbf16cc00d34a5b2be0eeb609fdd156b926a6e | Final candidate SHA disclosure refresh |
+| 69df5d8354a4f5c99d466510c0d0b890001a3ee7 | Candidate commit ledger continuation |
+| 557bfb09b0dea9bbe7119325f50605573eab7bb4 | Exact-head matrix amendment |
+| 30becc80543b1047c61e85ad21a72cbb0c709594 | Final candidate SHA/run-ID ledger amendment |
+| 31880891a90ca75a9da646107eb88db882136ec3 | Project-state G6 checkpoint |
+| 17336856a2c0039376224e0284c93fc5f7258d13 | Project-state matrix pass update |
+| b40ab419d3efb7ae9631d4f8b93d3eb64256936f | Project-state final SHA/run-ID update |
+
+Ledger is append-only evidence; the commit produced by this update is the next ledger snapshot and is recorded by the following snapshot entry.
