@@ -200,3 +200,12 @@ Candidate 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a:
 - Cross-platform run 46209992496 — SUCCESS; all six jobs green (KMP Ubuntu/macOS/Windows + Rust Ubuntu/macOS/Windows).
 - Android run 46209992508 — PENDING/QUEUED at last poll. API23 stage has not yet provided a conclusion.
 No final acceptance: Android exact-head gate, two consecutive API23 green run IDs, security integration, physical device and independent review remain open.
+
+
+## ORD-G-006 final candidate SHA and workflow fan-out
+
+Latest candidate exact SHA: bb6f0bf8e724bf7415365bd67287052453a84043. The API23 gate script is tracked mode 100755 at commit 1de67f700f75a52fe9041c9ed1d0aafb9728ad91; the following source commit is the final SHA and triggered all required workflow families.
+- Rust run 46210234248 — IN_PROGRESS.
+- Cross-platform run 46210234183 — QUEUED.
+- Android Vault/API23 run 46210234217 — PENDING.
+Prior SHA 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a had Rust + all six matrix jobs green, but those results do not substitute for exact final SHA checks. No final API23 pass or second run ID yet.
