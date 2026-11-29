@@ -45,7 +45,7 @@ class PlayerActivity:Activity(){
   status=TextView(this);root.addView(status)
   seek=SeekBar(this);root.addView(seek)
   seek.setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{
-   override fun onProgressChanged(s:SeekBar?,v:Int,fromUser:Boolean){if(fromUser&&::exo.isInitialized)exo.seekTo(v.toLong())}
+   override fun onProgressChanged(s:SeekBar?,v:Int,fromUser:Boolean){if(fromUser&&::exo.isInitialized)exo.seekTo(v.toLong().coerceAtMost(exo.duration.coerceAtLeast(0L)))}
    override fun onStartTrackingTouch(s:SeekBar?){userSeeking=true}
    override fun onStopTrackingTouch(s:SeekBar?){userSeeking=false}
   })
@@ -62,7 +62,7 @@ class PlayerActivity:Activity(){
   val loop=Spinner(this).apply{adapter=ArrayAdapter(this@PlayerActivity,android.R.layout.simple_spinner_dropdown_item,listOf("Loop: none","Loop: one","Loop: all"))}
   loop.onItemSelectedListener=object:AdapterView.OnItemSelectedListener{override fun onItemSelected(p:AdapterView<*>?,v:View?,i:Int,id:Long){if(::exo.isInitialized)exo.repeatMode=when(i){1->Player.REPEAT_MODE_ONE;2->Player.REPEAT_MODE_ALL;else->Player.REPEAT_MODE_OFF}};override fun onNothingSelected(p:AdapterView<*>?){}}
   options.addView(silence);options.addView(loop,LinearLayout.LayoutParams(0,-2,1f));root.addView(options);setContentView(root)
-  exo=ExoPlayer.Builder(this).build();exo.setMediaItem(MediaItem.fromUri(Uri.fromFile(file)));exo.prepare()
+  exo=ExoPlayer.Builder(this).build();exo.setMediaItem(MediaItem.fromUri(Uri.fromFile(file)));exo.prepare();exo.playWhenReady=false
   exo.addListener(object:Player.Listener{override fun onPlaybackStateChanged(state:Int){if(state==Player.STATE_ENDED)status.text="Playback complete"}})
   readWaveform(file);handler.post(ticker)
  }
