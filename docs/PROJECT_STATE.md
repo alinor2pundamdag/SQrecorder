@@ -81,3 +81,8 @@ Candidate head at this checkpoint: 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a.
 
 ### Next
 Wait for exact-head matrix/Android runs; diagnose any failure and commit only root-cause corrections. Then refresh disclosure and ledger to completed run conclusions. Planner must clarify how authenticated SQAC signing/recovery is authorized for the current encrypt-only capture flow without bypassing the locked authentication boundary.
+
+
+## ORD-G-006 exact-head CI delta
+
+At candidate SHA 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a, Rust run 46209992518 and cross-platform run 46209992496 both completed SUCCESS (six platform jobs green). Android run 46209992508 remained PENDING/QUEUED at last poll. No API23 pass or two-run acceptance is recorded. The only Rust failure on previous candidate SHA 8173830cccd661ff8eba40442bc692548d5147d2 was cargo fmt --check; corrected in 8c176f3e and verified green.
