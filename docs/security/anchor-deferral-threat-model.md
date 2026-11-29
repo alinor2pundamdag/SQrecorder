@@ -36,8 +36,10 @@ Authenticated reconciliation may append a missing anchor only for a PENDING arti
 Before the publish-time commitment format is implemented and covered by cross-format conformance tests, a PENDING artifact is encrypted and durably published but cannot claim the stronger commitment-bound deferred-seal guarantee. It must remain release-blocking rather than being silently labeled ANCHORED.
 
 
-## G8-2 — Two-layer commitment verification (normative)
+## ORD-G-009 A35R — journal-bound commitment and residual pre-anchor risk
 
-- **Unauthenticated recovery scan:** verify SQJ digest chain; verify SQVE ciphertext footer stream digest; require footer TLV type `0x0001` with exactly 64 value bytes; do not decrypt or claim chunk-root authenticity at this stage.
-- **Authenticated verification:** decrypt/AEAD-verify SQVE chunks, recompute the plaintext chunk-root from per-chunk SHA-256 values in index order, recompute the commitment from the exact terminal sequence and zeroed-record digest, and compare commitment in the terminal SQJ record and TLV plus the TLV chunk_root. Any mismatch rejects the artifact, sets anchor_state FAILED, and preserves the original evidence bytes (no repair/truncation).
-- A footer stream digest/TLV presence check alone is not an authenticated commitment verification and cannot authorize SQAC signing.
+- The withdrawn A35 footer-TLV requirement is not applicable. SQVE v2 footer remains the existing 56-byte plain stream-digest footer; no footer MAC/TLV/minor-version field is introduced.
+- Content suite 0x0002 binds each AES-GCM chunk to the durable SQJ head immediately before that chunk's encryption using the new AAD domain label and appended `sqjHeadSeq:u64be || sqjHeadDigest[32]`. Chunk journal record is appended+synced before encryption/write; a crash in that window is KNOWN_GAP/UNKNOWN, fail-closed and never auto-promoted.
+- Unauthenticated scan verifies SQJ chain, footer stream digest and terminal commitment/chunk_root field presence/length only. It does not claim plaintext-root authenticity.
+- Authenticated verification decrypts and recomputes chunk_root, footer streamDigest, commitment, and replays SQJ to every AAD-bound sequence/head digest. Any disagreement rejects, marks anchor_state FAILED, and preserves bytes.
+- Pre-anchor residual surface: journal records after the last chunk-bound head and before terminal commitment are not individually chunk-AAD-bound; this bounded interval remains PENDING. A storage-write attacker can still perform a fully consistent pre-anchor rewrite until the first authenticated anchor. Controls: explicit PENDING badge, authentication-gated decrypt/export/delete, and anchor at first authenticated unlock. No publish-seal key or locked signing operation is approved.
