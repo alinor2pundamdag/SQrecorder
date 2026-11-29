@@ -19,7 +19,7 @@ Scope: candidate b4-b5-controlled-validation-candidate; static review of source 
 
 - android/app/src/main/java/com/alinor/sqrecorder/capture/SqveV2EncryptedWavSink.kt — blob e7152290c774883ef284701cb6e7f81f908f4f6f
 - android/app/src/main/java/com/alinor/sqrecorder/CaptureForegroundService.kt — blob 0f50ee33bbbc72e7048b09371ba550b6260cf1f6
-- android/app/src/main/java/com/alinor/sqrecorder/capture/CaptureSessionJournal.kt — blob cef d1c1e35421c8406a7a5d4e19000b1db145c5d
+- android/app/src/main/java/com/alinor/sqrecorder/capture/CaptureSessionJournal.kt — blob cefd1c1e35421c8406a7a5d4e19000b1db145c5d
 - android/app/src/main/java/com/alinor/sqrecorder/capture/SqjAuthenticatedCheckpointCoordinator.kt — blob f701f8134eef9f88f388efb2be97f165fe907a1a
 - android/app/src/main/java/com/alinor/sqrecorder/capture/SqjDurableCheckpointStore.kt — blob 0b84bc876e69fd71fac85f80c29821e70484b145
 - core/session-journal/src/checkpoint.rs — blob 4ed4d2e02f3ab445e56f03665fbded8230226953
