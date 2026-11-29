@@ -138,3 +138,18 @@ Suite 3 is a compatibility profile requiring independent cryptographic review an
 ### Candidate verification record (2026-11-28)
 
 The controlled B4+B5 PR head was checked through GitHub Actions and commit-status APIs. The queried head had zero workflow runs and no reported commit statuses. This is an absence of CI evidence, not a passing or failing result. Re-run all relevant Rust, cross-platform and Android gates on the newly updated exact PR head; maintain draft/unmerged state until CI, recovery, device and independent-review gates are complete.
+
+
+## ORD-G-009 — content suite 0x0002 (A35R; journal-head-bound chunk AAD)
+
+The frozen SQVE v2 framing remains unchanged: header version is the existing `u16be=2`; footer is exactly 56 bytes; header-MAC byte coverage and wrap suites `0x0001`, `0x0002`, `0x0003` do not change. No footer MAC, footer TLV, or profile-minor field is introduced. SQVE v1 wire bytes remain unchanged.
+
+Content-suite identifiers are a separate namespace from key-wrap suite identifiers. Content suite `0x0001` is pre-release legacy and verify-only; it is not emitted by production capture, finalization, or migration. New output MUST use content suite `0x0002`.
+
+Content suite `0x0002` uses the same AES-256-GCM primitive, nonce construction, tag length, and chunk framing as suite `0x0001`, but changes the AAD domain label to ASCII `SQREC-SQVE2-CHUNK-AAD-v2`. The canonical AAD is the existing suite-1 AAD fields in the existing byte order, followed by `sqjHeadSeq:u64be` and `sqjHeadDigest[32]`, where these identify the durable SQJ chain head immediately before encrypting chunk i. The head digest is the canonical digest of the complete journal head, not a single event/record digest. AAD binds each chunk to the complete prior journal semantics, including timestamp, epoch, and route records.
+
+**Write ordering:** append and sync the `CHUNK_COMMITTED` SQJ record for chunk i before encrypting or writing chunk i. The record MUST NOT contain that chunk's ciphertext digest (avoids a circular dependency). A crash after journal sync and before durable chunk completion is a missing-chunk window: recovery MUST label integrity `KNOWN_GAP` or `UNKNOWN`, fail closed, and never auto-promote the partial/staged file.
+
+**Verification:** unauthenticated scan verifies SQJ chain, the 56-byte footer stream digest, and terminal record field presence/length only. Authenticated verification decrypts/AEAD-verifies, recomputes the plaintext chunk_root in index order, recomputes footer streamDigest and terminal commitment, then replays SQJ to each chunk's bound head sequence and requires the replayed head digest to equal the value bound in that chunk's AAD. Any mismatch rejects, sets anchor_state `FAILED`, and preserves original bytes. Suite 0x0001 remains verify-only and must not be treated as suite 0x0002.
+
+Golden-vector requirements: Rust core, Android provider interoperability, and KMP contract vectors must cover suite IDs and namespace separation, exact AAD bytes/BE serialization, journal-head sequence/digest binding, wrong-head rejection, stream sentinels, footer 56-byte unchanged layout, nonce uniqueness/recovery, and legacy suite-1 verify-only behavior. Vector regeneration and independent cryptographic review are release gates.
