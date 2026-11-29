@@ -30,7 +30,7 @@
       "additionalProperties": false,
       "required": ["path", "sha256"],
       "properties": {
-        "path": { "type": "string", "pattern": "^[^/].*\.(png|webp|jpg)$" },
+        "path": { "type": "string", "pattern": "^[^/].*\\.(png|webp|jpg)$" },
         "sha256": { "$ref": "#/$defs/sha256" }
       }
     },
@@ -39,7 +39,7 @@
       "additionalProperties": false,
       "required": ["path", "sha256"],
       "properties": {
-        "path": { "type": "string", "pattern": "^[^/].*\.mp4$" },
+        "path": { "type": "string", "pattern": "^[^/].*\\.mp4$" },
         "sha256": { "$ref": "#/$defs/sha256" }
       }
     },
