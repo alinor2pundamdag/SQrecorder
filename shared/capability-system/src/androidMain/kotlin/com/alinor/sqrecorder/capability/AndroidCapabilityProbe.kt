@@ -22,8 +22,7 @@ public class AndroidCapabilityProbe(context: Context) : CapabilityProbe {
         val hasMicrophone = hasPermission && hasHardware
 
         val storageDir: File? = appContext.getExternalFilesDir(null) ?: appContext.filesDir
-        val hasStorage = Environment.getExternalStorageState() == Environment.MEDIA_MOUNTED &&
-            storageDir?.let { it.exists() || it.mkdirs() } == true && storageDir.canWrite()
+        val hasStorage = storageDir?.let { (it.exists() || it.mkdirs()) && it.canWrite() } == true
 
         val rates = listOf(192000, 96000, 48000, 44100, 32000, 22050, 16000, 8000)
         val maxRate = if (hasMicrophone) rates.firstOrNull { rate ->
