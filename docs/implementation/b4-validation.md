@@ -418,3 +418,12 @@ The candidate remains draft/open/unmerged. SQJ-to-authenticated finalization/rec
 - Reproduced the same failure on attempt 1 and attempt 2. Confirmed proximate failure: API23 emulator Package Manager/install session unavailable; deeper system cause remains **UNKNOWN**. Hypothesis: API23 emulator system_server/Package Manager boot or state instability. No crypto/product contract defect is proven by this log.
 - Workflow-only fix commit `8e0be2d12f87b92e5489eb16b8d9b1074332a1c0`: capture Gradle output; retry once only when the exact Package Manager install failure signature occurs; reboot AVD; bounded boot/PM health check; collect service/dumpsys/logcat on persistent failure. Any other Gradle/test failure exits without retry. This is diagnostics/recovery, not a test bypass or acceptance waiver.
 - Exact-head CI for the workflow correction and resulting branch SHA is pending. Do not claim API23 pass until the rerun reaches and completes the provider test on the same latest SHA.
+
+
+## Splash animation reference — Precision Signal Assembly
+
+- `docs/animation/splash_animation.html` is a self-contained visual reference only; it is not production animation code and must not be shipped as a WebView-based splash.
+- `docs/animation/ANIMATION_SPEC.md` documents the sequence, palette, timing/easing and acceptance criteria. The HTML serves as the design specification and review reference.
+- Production integration remains platform-native and must honor the previously locked splash implementation contract. This reference does not authorize changing the locked media/adapter architecture to Lottie, Rive, Compose, or another runtime.
+- Motion timing and easing curves are locked to the CSS implementation and specification: outline 100 ms ease-out; cyan trace 250 ms ease-in-out after 100 ms; bars 150 ms with the specified cubic-bezier and 350/400/450 ms stagger; fill 150 ms ease-out at 500 ms; dark bars 150 ms ease-out at 550 ms; glow begins at 700 ms and loops over 2500 ms ease-in-out.
+- The nominal assembly milestone is 700 ms; the glow is a continuing idle loop. Browser compatibility is documented, but an actual browser-render check has not yet been performed and is not claimed.
