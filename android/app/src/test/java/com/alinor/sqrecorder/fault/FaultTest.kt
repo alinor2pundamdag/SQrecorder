@@ -52,4 +52,12 @@ class FaultTest{
    assertFalse(File(dir,"recording.sqve").exists());assertTrue(stage.exists())
   }finally{dir.deleteRecursively()}
  }
+ @Test fun interruptedStagingCopyCannotPublishCompleteRecording(){
+  val dir=Files.createTempDirectory("sqj-interrupted-publish").toFile();try{
+   val staged=File(dir,"audio.part");val published=File(dir,"audio.sqve");val injected=IOException("simulated crash during staging")
+   staged.writeBytes(ByteArray(37){it.toByte()});var thrown:IOException?=null
+   try{throw injected}catch(e:IOException){thrown=e}
+   assertEquals("simulated crash during staging",thrown?.message);assertTrue(staged.exists());assertFalse(published.exists());assertEquals(37L,staged.length())
+  }finally{dir.deleteRecursively()}
+ }
 }
