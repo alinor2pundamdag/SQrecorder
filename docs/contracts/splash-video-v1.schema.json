@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sqrecorder.invalid/contracts/splash-video-v1.schema.json",
+  "title": "SQRecorder Splash Video V1 Asset Manifest",
+  "description": "Contract only. Asset production and owner provenance are separate. The final asset is owner-provided.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifestVersion",
+    "assetId",
+    "container",
+    "videoCodec",
+    "durationMs",
+    "frameRate",
+    "audio",
+    "poster",
+    "video",
+    "provenance"
+  ],
+  "properties": {
+    "manifestVersion": { "const": 1 },
+    "assetId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$" },
+    "container": { "const": "mp4" },
+    "videoCodec": { "const": "H.264/AVC" },
+    "durationMs": { "const": 7000 },
+    "frameRate": { "const": 60 },
+    "audio": { "const": "none" },
+    "poster": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^[^/].*\.(png|webp|jpg)$" },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "video": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^[^/].*\.mp4$" },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "sourceDescription", "licenseOrPermission", "providedAt"],
+      "properties": {
+        "provider": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "sourceDescription": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "licenseOrPermission": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "providedAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  }
+}
