@@ -18,8 +18,8 @@ if [[ ! -x "$TOOLCHAIN/llvm-readelf" ]]; then
   exit 2
 fi
 
-export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TOOLCHAIN/aarch64-linux-android35-clang"
-export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$TOOLCHAIN/x86_64-linux-android35-clang"
+export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TOOLCHAIN/aarch64-linux-android23-clang"
+export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$TOOLCHAIN/x86_64-linux-android23-clang"
 export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384"
 
 build_one() {
