@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQRecorder — Precision Signal Assembly</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #282B4A;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    overflow: hidden;
+    flex-direction: column;
+  }
+  .stage {
+    width: 320px;
+    height: 320px;
+    position: relative;
+  }
+  svg { width: 100%; height: 100%; overflow: visible; }
+  
+  /* Phase 1: Initial outline (0-100ms) */
+  .hex-outline {
+    stroke: #F1EADA;
+    stroke-width: 2;
+    fill: none;
+    opacity: 0;
+    animation: fadeIn 100ms ease-out 0ms forwards;
+  }
+  
+  /* Phase 2: Stroke trace (100-350ms) */
+  .hex-trace {
+    stroke: #A8E6CF;
+    stroke-width: 3;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1200;
+    stroke-dashoffset: 1200;
+    filter: drop-shadow(0 0 6px #A8E6CF);
+    animation: drawTrace 250ms ease-in-out 100ms forwards;
+  }
+  
+  /* Phase 3: Signal Assembly (350-500ms) */
+  .signal-bar {
+    fill: #F1EADA;
+    opacity: 0;
+    transform-origin: center;
+  }
+  .bar-1 { animation: popIn 150ms cubic-bezier(0.34, 1.56, 0.64, 1) 350ms forwards; }
+  .bar-2 { animation: popIn 150ms cubic-bezier(0.34, 1.56, 0.64, 1) 400ms forwards; }
+  .bar-3 { animation: popIn 150ms cubic-bezier(0.34, 1.56, 0.64, 1) 450ms forwards; }
+  
+  /* Phase 4: Color Fill (500-650ms) */
+  .hex-fill {
+    fill: #C9826B;
+    opacity: 0;
+    animation: fillReveal 150ms ease-out 500ms forwards;
+  }
+  .signal-bar-final {
+    fill: #282B4A;
+    opacity: 0;
+    animation: fillReveal 150ms ease-out 550ms forwards;
+  }
+  
+  /* Phase 5: Settle & Glow (650ms+) */
+  .glow-ring {
+    opacity: 0;
+    transform-origin: center;
+    animation: pulseGlow 2500ms ease-in-out 700ms infinite;
+  }
+
+  /* Keyframes */
+  @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes drawTrace { to { stroke-dashoffset: 0; } }
+  @keyframes popIn { 
+    0% { opacity: 0; transform: scaleY(0); } 
+    100% { opacity: 1; transform: scaleY(1); } 
+  }
+  @keyframes fillReveal { to { opacity: 1; } }
+  @keyframes pulseGlow {
+    0% { opacity: 0.2; transform: scale(0.95); }
+    50% { opacity: 0.5; transform: scale(1.05); }
+    100% { opacity: 0.2; transform: scale(0.95); }
+  }
+
+  .controls {
+    margin-top: 40px;
+    display: flex;
+    gap: 16px;
+  }
+  button {
+    background: transparent;
+    border: 1px solid #F1EADA;
+    color: #F1EADA;
+    padding: 10px 24px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  button:hover { background: #F1EADA; color: #282B4A; }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+    <!-- Glow Ring -->
+    <circle class="glow-ring" cx="200" cy="200" r="140" fill="none" stroke="#C9826B" stroke-width="2"/>
+    
+    <!-- Phase 4: Final Fill -->
+    <path class="hex-fill" d="M 200 60 L 320 130 L 320 270 L 200 340 L 80 270 L 80 130 Z"/>
+    
+    <!-- Phase 1: Outline -->
+    <path class="hex-outline" d="M 200 60 L 320 130 L 320 270 L 200 340 L 80 270 L 80 130 Z"/>
+    
+    <!-- Phase 2: Trace -->
+    <path class="hex-trace" d="M 200 60 L 320 130 L 320 270 L 200 340 L 80 270 L 80 130 Z"/>
+    
+    <!-- Phase 3: Signal Bars (Soundwave) -->
+    <rect class="signal-bar bar-1" x="160" y="170" width="16" height="60" rx="8"/>
+    <rect class="signal-bar bar-2" x="192" y="140" width="16" height="120" rx="8"/>
+    <rect class="signal-bar bar-3" x="224" y="180" width="16" height="40" rx="8"/>
+    
+    <!-- Phase 4: Final Signal Bars (Dark) -->
+    <rect class="signal-bar-final bar-1" x="160" y="170" width="16" height="60" rx="8"/>
+    <rect class="signal-bar-final bar-2" x="192" y="140" width="16" height="120" rx="8"/>
+    <rect class="signal-bar-final bar-3" x="224" y="180" width="16" height="40" rx="8"/>
+  </svg>
+</div>
+
+<div class="controls">
+  <button onclick="location.reload()">REPLAY</button>
+</div>
+
+</body>
+</html>
