@@ -218,3 +218,8 @@ Prior SHA 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a had Rust + all six matrix job
 - Anchor-state common contract commit 20b47104b0197eba250a1443ff1b05d1d7cc78a5; orthogonality tests fd121cbc6207f1fb352e99526fda1fe0460e785b.
 - R6 threat model commit 218ba5925bf4f62d74688c7a8be031863b2f99ed.
 - R1/R2 commitment persistence, finalization coordinator wiring, auth-open context integration, legacy fixture migration, authenticated crash-window recovery, full final-SHA gate and two Android greens remain NOT ACCEPTED / incomplete. No release gate inferred from documentation commits.
+
+
+## ORD-G-007 latest evidence amendment
+
+ORD-G-007 latest candidate SHA 28d1c27c07465fddab06535f46fa05cf43bbb752. Candidate contains compile fix 5ebd0c3a98eaa3412333299a4585a1ca79af5570, common anchor-state model/tests, R6 threat model, and G7 delta self-audit. The Android rerun 46211125233 on 5ebd0c3 was IN_PROGRESS at last poll. No workflows are triggered for documentation-only head 28d1c27. G7-2/G7-4 commitment and recovery implementation remains open; no exact final gate or two same-SHA Android green runs.
