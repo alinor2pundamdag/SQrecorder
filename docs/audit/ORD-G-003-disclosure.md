@@ -151,3 +151,10 @@ This latest overlay supersedes earlier main-head values in section 16:
 - PR #7 exact-head Rust `46158629269` PASS and matrix `46158629266` PASS 6/6. Android `46158629178` attempt 2/job `141170202681` last observed IN_PROGRESS at API36 emulator bridge step; API23 step not yet reached. Attempt 1 failed before test start at API23 APK install/Package Manager. This overlay does not claim attempt 2 passed.
 - Main governance and README honesty commits are in place; canonical ORD-G-001, master plan and A1–A33 remain UNKNOWN.
 - Acceptance remains blocked: authenticated lifecycle/recovery, complete fault matrix, independent security review, physical device, and platform/release gates. No PR merged or contract changed.
+
+
+## Snapshot commit note — ORD-G-004 completion
+
+- The repository main ref at the start of this final disclosure snapshot was `60affce57ae7fc33ab73a642cf3522447d08c230`. This disclosure update is a docs-only commit and becomes main's next SHA; subsequent ledger/state commits record its metadata. The final main SHA is the exact `docs/PROJECT_STATE.md` commit reported by GitHub at order completion.
+- Candidate branch remains exact `b13c09faffc3ff46f23d4a91d531bca03ae7bb83`.
+- PR #7 Android retry attempt 2 remains in progress at API36 emulator bridge; API23 stage pending. Do not close the gate from the earlier attempt or report attempt 2 success prematurely.
