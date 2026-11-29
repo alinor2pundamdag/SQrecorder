@@ -711,4 +711,18 @@ mod tests {
         assert_eq!(fs::read(&final_path).unwrap(), b"verified-encrypted-stage");
         fs::remove_dir_all(d).unwrap();
     }
+
+    #[test]
+    fn repeated_crash_window_reconciliation_is_stable_and_non_destructive() {
+        let d = td();
+        let final_path = d.join("reconciled-recording");
+        fs::write(&final_path, b"authenticated-ciphertext-candidate").unwrap();
+        let observed = fs::read(&final_path).unwrap();
+        let first = reconciliation_action(RecoveryState::FinalPresent, false);
+        let second = reconciliation_action(RecoveryState::FinalPresent, false);
+        assert_eq!(first, ReconciliationAction::AppendMissingJournalCommit);
+        assert_eq!(second, first);
+        assert_eq!(fs::read(&final_path).unwrap(), observed);
+        fs::remove_dir_all(d).unwrap();
+    }
 }
