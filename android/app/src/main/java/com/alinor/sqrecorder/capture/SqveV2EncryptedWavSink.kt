@@ -50,11 +50,7 @@ internal class SqveV2EncryptedWavSink(
 
     fun writePcm(bytes: ByteArray, offset: Int, length: Int) {
         check(!closed) { "encrypted WAV sink is closed" }
-        if (finished) {
-            require(pcmBytes == finalizedPcmBytes) { "repeat finalization changed the committed PCM length" }
-            verifyFinished(pcmBytes)
-            return checkNotNull(finalizedFileBytes)
-        }
+        check(!finished) { "cannot append PCM after encrypted WAV finalization" }
         require(offset >= 0 && length >= 0 && offset.toLong() + length.toLong() <= bytes.size.toLong())
         var cursor = offset
         var remaining = length
@@ -86,7 +82,14 @@ internal class SqveV2EncryptedWavSink(
     }
 
     fun finish(pcmBytes: Long): Long {
-        check(!closed && !finished) { "encrypted WAV sink already finalized or closed" }
+        check(!closed) { "encrypted WAV sink is closed" }
+        if (finished) {
+            require(pcmBytes == finalizedPcmBytes) {
+                "repeat finalization changed the committed PCM length"
+            }
+            verifyFinished(pcmBytes)
+            return checkNotNull(finalizedFileBytes)
+        }
         require(pcmBytes > 0L && pcmBytes % 2L == 0L)
         val wavHeader = PcmWavHeader.create(sampleRateHz, pcmBytes)
         wavHeader.copyInto(firstChunk, 0)
