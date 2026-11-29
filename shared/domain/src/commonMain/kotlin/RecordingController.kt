@@ -1,10 +1,13 @@
 package com.alinor.sqrecorder.domain
 
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 
-/** Platform adapters implement this contract; this controller owns semantic state. */
+/** Platform adapters implement this contract; semantic state is owned by the domain. */
 public interface RecordingController {
-    /** Read-only hot stream. Implementations should use a non-replaying SharedFlow. */
+    /** Current lifecycle/integrity snapshot. */
+    public val state: StateFlow<RecordingState>
+    /** Read-only hot event stream. */
     public val events: SharedFlow<RecordingControllerEvent>
     public suspend fun start()
     public suspend fun pause()
