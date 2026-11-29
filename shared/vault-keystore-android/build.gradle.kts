@@ -18,6 +18,7 @@ kotlin {
     sourceSets {
         androidMain.dependencies {
             implementation(project(":shared:domain"))
+            implementation("androidx.security:security-crypto:1.1.0")
         }
         getByName("androidHostTest").dependencies {
             implementation(kotlin("test"))
