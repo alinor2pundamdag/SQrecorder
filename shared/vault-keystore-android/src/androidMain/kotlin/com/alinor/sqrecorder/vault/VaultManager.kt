@@ -53,6 +53,7 @@ public class VaultManager(
         val key = generateKey()
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, key)
+        cipher.updateAAD(MAGIC)
         val nonce = cipher.iv
         require(nonce.size == NONCE_BYTES) { "Unexpected GCM nonce size" }
 
@@ -96,6 +97,7 @@ public class VaultManager(
                     generateKey(),
                     GCMParameterSpec(TAG_BITS, nonce),
                 )
+                cipher.updateAAD(MAGIC)
                 nonce.fill(0)
                 header.fill(0)
                 CipherInputStream(source, cipher).use { decrypted ->
@@ -122,10 +124,18 @@ public class VaultManager(
     }
 
     private fun publish(temporary: File, destination: File) {
-        if (destination.exists() && !destination.delete()) {
-            throw IOException("Cannot replace destination file")
+        val backup = if (destination.exists()) temporarySibling(destination) else null
+        if (backup != null && !backup.delete()) throw IOException("Cannot prepare destination backup")
+        if (backup != null && !destination.renameTo(backup)) {
+            throw IOException("Cannot preserve existing destination")
         }
-        if (!temporary.renameTo(destination)) throw IOException("Cannot publish completed file")
+        if (!temporary.renameTo(destination)) {
+            if (backup != null && !backup.renameTo(destination)) {
+                throw IOException("Publish failed and destination rollback failed; backup=$backup")
+            }
+            throw IOException("Cannot publish completed file")
+        }
+        backup?.delete()
     }
 
     private fun readFully(input: FileInputStream, buffer: ByteArray) {
