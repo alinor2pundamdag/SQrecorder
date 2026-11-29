@@ -55,6 +55,8 @@ class SqveV2EncryptedWavSinkTest {
             sink.writePcm(pcm, 0, pcm.size)
             val envelopeBytes = sink.finish(pcm.size.toLong())
             sink.verifyFinished(pcm.size.toLong())
+            assertEquals("repeat finalize must return the original committed byte count", envelopeBytes,
+                sink.finish(pcm.size.toLong()))
             pcm.fill(0)
 
             // The same verification gate must reject footer tampering before
@@ -77,6 +79,28 @@ class SqveV2EncryptedWavSinkTest {
                 }
                 assertTrue("tampered footer digest must fail verification", rejected)
             }
+            // A truncated terminal ciphertext must fail before the footer or
+            // publication gate can accept the staged artifact.
+            val intactEnvelope = output.readBytes()
+            val lastChunkStart = header.size + (20 + 1_048_576 + 16) * 2
+            RandomAccessFile(output, "rw").use { truncated ->
+                truncated.setLength((lastChunkStart + 20 + 7).toLong())
+                truncated.fd.sync()
+            }
+            var truncatedRejected = false
+            try {
+                sink.verifyFinished(2 * 1_048_576L + 18L)
+            } catch (_: Exception) {
+                truncatedRejected = true
+            } finally {
+                RandomAccessFile(output, "rw").use { restore ->
+                    restore.setLength(0L)
+                    restore.write(intactEnvelope)
+                    restore.fd.sync()
+                }
+                intactEnvelope.fill(0)
+            }
+            assertTrue("truncated final ciphertext must be rejected", truncatedRejected)
             sink.close()
 
             val encoded = output.readBytes()
