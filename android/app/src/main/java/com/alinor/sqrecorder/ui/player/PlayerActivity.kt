@@ -69,8 +69,17 @@ class PlayerActivity : Activity() {
    override fun onNothingSelected(p:AdapterView<*>?)=Unit
   }
   root.addView(controls); root.addView(spinner); setContentView(root)
-  player=ExoPlayer.Builder(this).build()
+  loadPcmWaveform(file)\n  player=ExoPlayer.Builder(this).build()
   player.setMediaItem(MediaItem.fromUri(Uri.fromFile(file))); player.prepare(); handler.post(ticker)
+ }
+ private fun loadPcmWaveform(file:File){
+  if(!file.extension.equals("wav",true))return
+  try{java.io.RandomAccessFile(file,"r").use{raf->
+   val length=(raf.length()-44).coerceAtLeast(0L).coerceAtMost(2_000_000L).toInt()/2
+   raf.seek(44);val pcm=ShortArray(length)
+   for(i in pcm.indices){val lo=raf.read();val hi=raf.read();if(lo<0||hi<0)break;pcm[i]=((hi shl 8)or lo).toShort()}
+   wave.drawWaveform(pcm)
+  }}catch(_:Exception){/* waveform is optional; playback still reports media decoder errors */}
  }
  override fun onDestroy() { handler.removeCallbacks(ticker); if (::player.isInitialized) player.release(); super.onDestroy() }
  private fun clock(ms:Long)=String.format(Locale.ROOT,"%d:%02d",ms/60000,(ms/1000)%60)
