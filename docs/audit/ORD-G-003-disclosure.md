@@ -1,0 +1,131 @@
+# ORD-G-003 — Complete Information Disclosure (current sync)
+
+Audit refresh: 2026-11-29 (GitHub API metadata, UTC timestamps). This is a remote GitHub inspection; no local checkout/build was available. It supersedes the prior stale snapshot for current-head status while preserving its original historical audit.
+
+## 1. Physical artifact inventory
+- Main HEAD before this report: `75fa18d36120eb16edf7832491a9ad81e5eab4d9`; tree: 19 entries / 13 blobs after governance and README correction.
+- Controlled candidate HEAD: `b13c09faffc3ff46f23d4a91d531bca03ae7bb83`; tree: 228 entries / 120 blobs.
+- Main contains Rust journal source, Cargo/workflow/license/README and documentation; no Android/KMP app source in main.
+- Candidate contains Rust core, Android app/capture/Vault code, KMP modules, protocols, CI, and governance.
+- Exact binary/media inventory: tree was inspected; APK/release artifact/splash MP4/model binaries: NONE observed. Full file-level inventory/hash: the prior source report has it; this current refresh does not claim a fresh local filesystem inventory. Git mtime: UNKNOWN.
+
+## 2. Governance status
+Main was missing all six required files. ORD-G-004 bootstrap committed them to main:
+- AGENTS.md `81d3bae73427581e6f844cb9355ec28c72fab7df`
+- docs/ORDERS.md `358971432416ebaf56f32cc9a4bcb95db4f7424a`
+- docs/AMENDMENTS.md `28c1ddebe2012bcded4792277e3e8549e7150bbb`
+- docs/REVIEWS.md `24382061ef83272fac947ea0ac058d60243d8eba`
+- docs/MASTER_PLAN.md `81094dfb2762f0a7e65b28ff5aa54fe78e0318df`
+- docs/PROJECT_STATE.md and this refreshed disclosure are being added in this execution.
+Original ORD-G-001, planner-authored master plan, and A1–A33 canonical texts: UNKNOWN/not present in inspected candidate record. Bootstrap placeholders explicitly do not invent them.
+
+## 3. Batch matrix (B0–B14)
+Use candidate `docs/implementation/batch-roadmap.md` and existing validation evidence; this status is engineering estimate, not planner acceptance:
+- B0 audit/governance sync: DONE for this order; governance and README now committed on main.
+- B1 build foundation: PARTIAL; reproducible official wrapper/build provenance not evidenced.
+- B2 native ABI/PCM: PARTIAL; Rust contracts pass, complete platform runtime acceptance unknown.
+- B3 KMP/domain: PARTIAL; candidate code and cross-platform CI exist, integration acceptance incomplete.
+- B4 journal/Vault/durable storage: IMPLEMENTED slices, RELEASE BLOCKED; authenticated finalization/recovery and security review remain.
+- B5 Android: IMPLEMENTED slices, RELEASE BLOCKED; API23 emulator gate failed then rerun attempt 2 pending at audit time; physical device untested.
+- B6 DSP: PARTIAL; primitives exist, integrated quality/resource evidence unknown.
+- B7 model/capability management: PARTIAL; code/docs exist, signed install/trust flow not release-verified.
+- B8 recovery/UI integration: PARTIAL; no release acceptance.
+- B9 Wear OS: NOT STARTED as installable app/device acceptance.
+- B10 Windows: core/platform primitives exist; app/package/device acceptance NONE.
+- B11 editing/export: NOT STARTED as complete user feature.
+- B12 fault/compatibility matrix: PARTIAL; CI matrix green, complete crash/fault/device matrix not evidenced.
+- B13 release pipeline: PARTIAL; CI exists, signed release/SBOM/provenance missing.
+- B14 independent release audit: NOT COMPLETE.
+Percentages/dates per batch: UNKNOWN; no reliable denominator or schedule evidence.
+
+## 4. Contract inventory
+- Native ABI/PCM v1, SQJ v1, SQVE v2, KMP domain/capability contracts are tracked in candidate source/docs.
+- SQVE v2 is the locked current write/finalization target; v1 is legacy read/verification only.
+- SQMOTION v1 normative contract: NONE found in current main/candidate record.
+- Splash video manifest/asset contract: NONE found as tracked implementation asset.
+- Completion estimate is not a verified metric; source and tests exist, but production provider/device and independent crypto acceptance remain open.
+
+## 5. Code inventory
+- Main: Rust session-journal crate and workflow/docs foundation only; no installable app.
+- Candidate: Rust crates for ABI/audio/vault/journal/durable-store/Windows primitives; KMP domain/capability/model modules; Android app and Android Vault adapter/capture/journal/checkpoint/SQVE sink.
+- Measured LOC: UNKNOWN (no local checkout/LOC tool run).
+- Compile: candidate Rust and cross-platform workflows pass exact b13c09f; Android app assemble/unit + API36 bridge pass in the same run, API23 fails.
+- Stubs/TODO scan: NONE run; stub count UNKNOWN.
+
+## 6. Test inventory
+- Rust contract workflow: PASS on candidate exact SHA b13c09f.
+- Cross-platform matrix: PASS, six jobs (Rust and KMP on Linux/macOS/Windows) on exact b13c09f.
+- Android app unit/assemble and Vault host tests: PASS in run 46158629178 attempt 1; API36 bridge PASS.
+- API23 connected test: FAILED at test APK installation before test execution (0 tests started); attempt 2 is being rerun.
+- Test totals/coverage: UNKNOWN. Physical-device test results: NONE.
+
+## 7. CI/build/release
+Candidate exact-head run IDs:
+- Rust `46158629269`: SUCCESS, SHA `b13c09faffc3ff46f23d4a91d531bca03ae7bb83`.
+- Cross-platform `46158629266`: SUCCESS, 6/6 jobs, same SHA.
+- Android `46158629178`: attempt 1 FAILURE; attempt 2 initiated by implementer and IN_PROGRESS at last query, same SHA. Job `141170202681`.
+Failure evidence (attempt 1/job `141022338279`): `Failed to install split APK(s)`; `Failed to create install session with 'pm install-create -r -t -S 2703865'`; `Could not access the Package Manager. Is the system running?`; cleanup `DELETE_FAILED_INTERNAL_ERROR`; API23 reports 0 tests. This is an emulator/package-manager/install-stage failure; product-code root cause is NOT proven. Hypothesis: emulator PM/service or package install state instability; retry/clean boot diagnostics are required before attributing.
+Release signing, signed artifact, SBOM, reproducible provenance: NONE verified.
+
+## 8. Deviation register
+- SQVE v2 current-write / v1 read-only compatibility is recorded in candidate ADR and directives.
+- Android-first implementation sequencing follows user project direction.
+- Canonical planner master plan and A1–A33 absent; complete deviation reconciliation UNKNOWN.
+- ORD-G-004 changed governance and README evidence only; no crypto/protocol/PCM/ABI/journal/batch contract was changed.
+
+## 9. Undelivered promises
+- No shipped/release-ready SQRecorder app or official installer verified.
+- No full multi-platform app suite, Wear OS/iOS/Windows/macOS/Linux app acceptance.
+- No physical Android device sign-off.
+- No complete authenticated journal-to-encrypted-finalization recovery release gate.
+- Diarization, live transcription, translation, nine-style widget matrix, continuous mic continuity: not claimed implemented/released; main README now marks them planned/unspecified.
+- Splash MP4/manifest and SQMOTION normative package: NONE tracked.
+
+## 10. Assets and licenses
+- Root LICENSE: Apache-2.0 text; Cargo license metadata present.
+- Splash/video/logo/model/release binaries: NONE observed in inspected trees.
+- Dependency-wide license/NC audit, asset provenance, signed model artifact inventory: NONE/UNKNOWN.
+
+## 11. Timeline
+Git commit author timestamps are the chronology authority. Main has 22 commits after ORD-G-004's six governance/README commits (original main history had 16); candidate PR #7 head b13c09f dated 2026-11-28T15:12:22Z. Main latest ORD-G-004 commits dated 2026-11-29T00:27:46Z–00:28:03Z UTC. Full available commit ledger: `docs/PROJECT_STATE.md` and linked ledger entries. Chat memory is not used as commit chronology.
+
+## 12. Debt/risk
+P0: API23 RSA V2 provider gate remains unresolved until attempt 2 closes; do not modify crypto contract based on emulator infrastructure failure alone.
+P0: end-to-end SQJ/SQAC/SQVE authenticated finalization/recovery acceptance and independent cryptographic review.
+P0: physical Android microphone, permission, interruption, storage, process-death and recovery acceptance.
+P1: crash-cut/ENOSPC/force-stop/sink/queue fault matrix.
+P1: other platform providers/apps and device matrix.
+P1: signing, SBOM, provenance/reproducible release.
+P1: canonical planner order/master plan/A1–A33 missing.
+
+## 13. In-flight
+- API23 workflow rerun attempt 2: run 46158629178, job 141170202681, exact SHA b13c09f, last observed IN_PROGRESS.
+- Governance/README changes are committed to main; candidate PR remains separate.
+- Local workspace/build: NONE; all verification here was GitHub API inspection.
+- No merge performed.
+
+## 14. Remaining-to-release (dependency order)
+1. Finish attempt-2 API23 gate; capture full PM/emulator diagnostics if failure persists.
+2. Re-run any workflow invalidated by new source commit on one exact final SHA.
+3. Close authenticated SQJ → SQVE v2 finalize, durable publish, journal completion and idempotent recovery.
+4. Complete crash/fault matrix and independent crypto/security review.
+5. Run Android API matrix and physical-device tests.
+6. Implement/verify each planner-approved platform target/provider.
+7. Close release signing/SBOM/provenance/reproducible build.
+8. Restore canonical ORD-G-001/master plan/A1–A33; planner review.
+9. Final diff/evidence audit, user device sign-off, then explicit merge/release authorization.
+
+## 15. Blockers and planner questions
+- Supply canonical ORD-G-001, MASTER_PLAN and A1–A33 source/approval.
+- Confirm which non-Android platforms are gates for the first official release versus later batches.
+- Confirm scope/priority of SQMOTION and splash package.
+- Planner security review and acceptance criteria for API23 and physical device.
+- API23 failure is not yet classified as source defect or CI infrastructure; current evidence supports install/Package Manager failure only.
+
+## 16. Evidence appendix
+- Main HEAD after README/governance writes: `75fa18d36120eb16edf7832491a9ad81e5eab4d9` (verify again after disclosure/state commits).
+- Candidate HEAD: `b13c09faffc3ff46f23d4a91d531bca03ae7bb83`.
+- PR #2: open/draft/unmerged, head `d2a2489fe533a4b751fdcd5786977fd1b7687627`.
+- PR #7: open/draft/unmerged, head b13c09f.
+- CI links: [Rust 46158629269](https://github.com/alinor2pundamdag/SQrecorder/actions/runs/46158629269), [matrix 46158629266](https://github.com/alinor2pundamdag/SQrecorder/actions/runs/46158629266), [Android 46158629178](https://github.com/alinor2pundamdag/SQrecorder/actions/runs/46158629178).
+- No local build/test, physical device, independent review, signing or release evidence claimed.
