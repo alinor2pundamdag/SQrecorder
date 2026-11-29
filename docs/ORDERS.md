@@ -25,3 +25,15 @@ Failure protocol: stop on an access/API/write failure; state exact error and a c
 - Candidate exact head `897cde0a5e5df261a379a1b4e9c229ed42e1c363`: Rust run 46207110679 PASS; cross-platform 46207110663 IN_PROGRESS; Android 46207110610 PENDING at last poll. Exact-head acceptance is not closed.
 - PR #2 and #7 remain open/draft/unmerged. No contract changed, no merge/release approval, no physical-device or independent-security pass claimed.
 - ORD-G-001 original text and canonical plan/amendments remain UNKNOWN; planner questions listed in `docs/PROJECT_STATE.md`.
+
+
+## ORD-G-005 — Canonical baseline + P0 security + contract completion
+Received 2026-11-29. Planner-of-record: QWEN-PRIME. Implementer: execution agent.
+- G5-1: replace main's noncanonical master-plan and amendment placeholders with planner-supplied canonical text; mark superseded placeholders and record commit SHAs in ledger.
+- G5-2: verify exact-head run 46207110610 at candidate SHA 897cde0a5e5df261a379a1b4e9c229ed42e1c363, including API23 job outcome/logs. API23 acceptance requires two consecutive exact-head Android runs green including API23. The bounded PM reboot/retry fix is approved. If the PM install failure recurs twice on same SHA after retry, classify CI-infrastructure debt, preserve PM/boot diagnostics, and request planner approval for runner/image change; do not alter crypto/product code for infra.
+- G5-3: candidate P0 security work: remove plaintext WAV staging in Vault mode via per-chunk AEAD writer; authenticated SQJ→SQVE v2 finalization with durable publish and journal completion/anchor; idempotent startup recovery/crash-window reconciliation; unit + host tests including tamper and truncated final chunk.
+- G5-4: fault-injection matrix for mid-write crash, ENOSPC, force-stop, sink consumer failure, queue overrun; each records expected integrity label CLEAN/WARNING/KNOWN_GAP/UNKNOWN and recovery outcome. Commit tests and results.
+- G5-5: normative SQMOTION v1 states/tokens/transitions/reduced-motion/isolation specification + Splash Video V1 manifest schema (duration/fps/codec/poster/hash/provenance). No asset production. MP4 remains owner-supplied later; interim poster/native motion.
+- G5-6: refresh 16-section disclosure and ledger to exact new heads.
+Release scope Android only; API23 + API36 emulator and owner physical device. Wear/Windows are post-1.0. Crypto self-audit and device QA checklist required; owner QA includes screen-off 30s capture, route change, force-stop recovery, ENOSPC, Vault lock/unlock and quick capture, backup/restore, TalkBack, arm64 16KB install/run. Independent review = planner evidence audit + owner sign-off.
+No merge. No contract change beyond this order. Stop on errors and report exact output/hypothesis.
