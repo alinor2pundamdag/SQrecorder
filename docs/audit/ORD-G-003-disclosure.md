@@ -168,3 +168,12 @@ This latest overlay supersedes earlier main-head values in section 16:
 - API23 attempt 2 on previous SHA b13c09f also failed at install with the same PM error; 0 tests started. The failure's proximate layer is confirmed, underlying system-server/AVD cause UNKNOWN. Latest exact-head rerun must verify the bounded diagnostic/recovery path.
 - Current main HEAD immediately before this disclosure overlay: `52c03ea619c6dfd9017dde79722d035fee3155ba`; this disclosure commit advances main. The final state commit SHA is recorded in the final completion report.
 - Release gates, physical-device and independent review remain open. PRs remain draft/open/unmerged.
+
+
+## Exact-head CI refresh — ORD-G-004 (2026-11-29)
+
+- Main ref before this disclosure update: `1ad3d49a0d1259d69093d3bbaa3748a861b59ed9`; this docs commit advances main and its metadata is added to the current ledger continuation.
+- Candidate head: `897cde0a5e5df261a379a1b4e9c229ed42e1c363` (PR #7, open/draft/unmerged).
+- Exact candidate Rust run `46207110679`: PASS; cross-platform matrix `46207110663`: PASS; Android Vault `46207110610`: PENDING/QUEUED at last query.
+- API23 previous-head failures (attempts 1 and 2) are confirmed Package Manager APK-install failures before tests (0 tests). CI-only bounded reboot/PM health/diagnostic correction is commit `8e0be2d12f87b92e5489eb16b8d9b1074332a1c0`; current Android run will verify it. Workflow recovery shell passed local `bash -n`; no emulator pass yet.
+- Current PR #2 exact head has all three runs PASS; PR #2 and #7 remain draft/open/unmerged. No merge/release acceptance or contract change.
