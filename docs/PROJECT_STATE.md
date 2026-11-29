@@ -101,3 +101,8 @@ Final candidate SHA bb6f0bf8e724bf7415365bd67287052453a84043. Git tree verificat
 - Threat model R6 commit: 218ba5925bf4f62d74688c7a8be031863b2f99ed.
 - Remaining G7-2/G7-4 are not complete: publish commitment not in SQVE manifest + terminal SQJ; service still direct-publishes and coordinator isn't wired; auth-open issuance and deferred seal recovery absent; legacy v1 fixture migration absent; crash cut after publish-before-anchor, ENOSPC during anchor, and force-stop tests absent.
 - G7-5 exact final SHA and two same-SHA consecutive Android green runs not started/accepted because implementation remains incomplete. PR #7 stays draft/open/unmerged.
+
+
+## ORD-G-007 latest evidence amendment
+
+ORD-G-007 latest candidate SHA 28d1c27c07465fddab06535f46fa05cf43bbb752. Crypto self-audit updated with R1 commitment NOT IMPLEMENTED, auth-open context integration absent, UI anchor-state wiring absent, and authenticated recovery absent. G7-1 fix commit 5ebd0c3; run 46211125233 was IN_PROGRESS at last query. Documentation-only latest head has no CI run. PR #7 draft/open/unmerged.
