@@ -12,27 +12,31 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.alinor.sqrecorder.domain.RecordingController
-import com.alinor.sqrecorder.domain.RecordingEvent
+import com.alinor.sqrecorder.domain.RecordingControllerEvent
 import com.alinor.sqrecorder.domain.RecordingState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/** Host Activity provides the application's properly permission-gated controller instance. */
+/** Host Activity supplies the permission-gated controller instance. */
 public interface RecordingControllerHost {
     public val recordingController: RecordingController
 }
 
 public class RecordViewModel(private val controller: RecordingController) : ViewModel() {
-    private val _state = MutableStateFlow(RecordingState())
+    private val _state = MutableStateFlow(controller.getCurrentState())
     public val state = _state.asStateFlow()
 
     init {
         viewModelScope.launch {
+            controller.state.collect { current -> _state.value = current }
+        }
+        viewModelScope.launch {
             controller.events.collect { event ->
                 when (event) {
-                    is RecordingEvent.StateChanged -> _state.value = event.state
-                    is RecordingEvent.Failure -> _state.value = _state.value.copy(status = com.alinor.sqrecorder.domain.RecordingStatus.ERROR)
+                    is RecordingControllerEvent.StateChanged -> _state.value = event.current
+                    is RecordingControllerEvent.CommandRejected -> _state.value = event.state
+                    is RecordingControllerEvent.AdapterFailure -> _state.value = event.state
                 }
             }
         }
@@ -41,13 +45,17 @@ public class RecordViewModel(private val controller: RecordingController) : View
     public fun start() = viewModelScope.launch { controller.start() }
     public fun pause() = viewModelScope.launch { controller.pause() }
     public fun resume() = viewModelScope.launch { controller.resume() }
-    public fun stop() = viewModelScope.launch { _state.value = controller.stop() }
+    public fun stop() = viewModelScope.launch { controller.stop() }
 }
 
 public class RecordFragment : Fragment() {
     private lateinit var model: RecordViewModel
 
-    override fun onCreateView(inflater: android.view.LayoutInflater, parent: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: android.view.LayoutInflater,
+        parent: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View {
         val host = requireActivity() as? RecordingControllerHost
             ?: error("Activity must implement RecordingControllerHost")
         model = ViewModelProvider(this, object : ViewModelProvider.Factory {
@@ -61,20 +69,29 @@ public class RecordFragment : Fragment() {
             orientation = LinearLayout.VERTICAL
             setPadding(24, 24, 24, 24)
         }
-        val duration = TextView(context).apply { textSize = 32f; text = "00:00" }
-        val waveform = WaveformView(context) // visual placeholder; no fabricated signal
-        root.addView(duration, LinearLayout.LayoutParams(-1, -2))
-        root.addView(waveform, LinearLayout.LayoutParams(-1, 180))
-        fun button(label: String, action: () -> Unit) = Button(context).apply {
-            text = label; setOnClickListener { action() }; root.addView(this, LinearLayout.LayoutParams(-1, -2))
+        val stateText = TextView(context).apply {
+            textSize = 22f
+            text = "IDLE"
         }
-        button("Start") { model.start() }
-        button("Pause") { model.pause() }
-        button("Resume") { model.resume() }
-        button("Stop") { model.stop() }
+        val waveform = WaveformView(context) // no synthetic signal is presented as recorded audio
+        root.addView(stateText, LinearLayout.LayoutParams(-1, -2))
+        root.addView(waveform, LinearLayout.LayoutParams(-1, 180))
+
+        fun addButton(label: String, action: () -> Unit) {
+            root.addView(Button(context).apply {
+                text = label
+                setOnClickListener { action() }
+            }, LinearLayout.LayoutParams(-1, -2))
+        }
+        addButton("Start") { model.start() }
+        addButton("Pause") { model.pause() }
+        addButton("Resume") { model.resume() }
+        addButton("Stop") { model.stop() }
+
         viewLifecycleOwner.lifecycleScope.launch {
-            model.state.collect { s ->
-                duration.text = "%02d:%02d".format(s.duration / 60_000, (s.duration / 1_000) % 60)
+            model.state.collect { current: RecordingState ->
+                stateText.text = "${current.lifecycle} · ${current.integrity}" +
+                    (current.errorCode?.let { " · $it" } ?: "")
             }
         }
         return root
