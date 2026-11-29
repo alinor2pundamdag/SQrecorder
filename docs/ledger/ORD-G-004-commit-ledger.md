@@ -70,3 +70,8 @@ Anchor: `5806f784325e4e7fda7b7ec566ca6ae1ad04190e`
 - `52e8f7cada13547d57cd4a5f1aa2e1ae1850c969` — 2026-11-29T00:30:31Z — Bannerism1 — docs(audit): append ORD-G-004 exact-head refresh overlay
 
 Ledger snapshot is append-only and self-records through the commits above; its next ledger-maintenance commit is returned by GitHub and should be included in the next rotation rather than self-referenced.
+
+
+## State/disclosure ledger continuation
+- `33b16221a93d0e6aaf9e0e6ea7b2c5e48419c200` — 2026-11-29T00:30:38Z — Bannerism1 — docs(ledger): append governance state and disclosure commit metadata
+- `6ac74ed266b4e1a950b0db572542060e1f1162c1` — 2026-11-29T00:30:56Z — Bannerism1 — docs(state): update main snapshot and live API23 retry progress
