@@ -17,7 +17,7 @@ Locked Quick Capture may publish a complete, encrypted SQVE v2 artifact before u
 
 ## R1 — Commitment at publish (no authentication)
 
-The canonical commitment preimage is domain-separated and length-/endianness-defined; it contains canonical SQVE identity bytes, the root digest of the ordered chunk manifest, and the terminal SQJ sequence plus digest. SHA-256 produces the commitment. The terminal SQJ record and SQVE manifest must carry the same commitment. Header MAC/chunk AAD protects the relevant manifest binding; no signing-key operation occurs while locked.
+The planner-approved, exact non-circular preimage is `sqve_id[32] || chunk_root[32] || u64_be(terminal_sequence) || record_digest_zeroed[32]`. `sqve_id` is the SQVE v2 footer ciphertext-stream digest, computable without authentication. `chunk_root = SHA-256(concatenation of per-chunk PLAINTEXT SHA-256 digests in chunk-index order)`; compute while each plaintext chunk is in memory and scrub the digest-input/plaintext buffers after use. `record_digest_zeroed` is SHA-256 of canonical terminal SQJ record bytes with its 32-byte commitment field replaced by zero bytes. Then `commitment = SHA-256(preimage)`. Persist the same commitment in the hash-chained terminal SQJ record and in SQVE v2 footer TLV type `0x0001`, length `64`, value `commitment || chunk_root` (canonical BE). The TLV precedes footer MAC computation, so the existing footer MAC covers it; update footer/record lengths and profile minor version. Unknown critical TLVs fail closed. SQVE v1 bytes remain unchanged. No signing-key operation occurs while locked.
 
 ## R2 — Anchor at authentication
 
@@ -34,3 +34,10 @@ Authenticated reconciliation may append a missing anchor only for a PENDING arti
 ## Explicit residual risk
 
 Before the publish-time commitment format is implemented and covered by cross-format conformance tests, a PENDING artifact is encrypted and durably published but cannot claim the stronger commitment-bound deferred-seal guarantee. It must remain release-blocking rather than being silently labeled ANCHORED.
+
+
+## G8-2 — Two-layer commitment verification (normative)
+
+- **Unauthenticated recovery scan:** verify SQJ digest chain; verify SQVE ciphertext footer stream digest; require footer TLV type `0x0001` with exactly 64 value bytes; do not decrypt or claim chunk-root authenticity at this stage.
+- **Authenticated verification:** decrypt/AEAD-verify SQVE chunks, recompute the plaintext chunk-root from per-chunk SHA-256 values in index order, recompute the commitment from the exact terminal sequence and zeroed-record digest, and compare commitment in the terminal SQJ record and TLV plus the TLV chunk_root. Any mismatch rejects the artifact, sets anchor_state FAILED, and preserves the original evidence bytes (no repair/truncation).
+- A footer stream digest/TLV presence check alone is not an authenticated commitment verification and cannot authorize SQAC signing.
