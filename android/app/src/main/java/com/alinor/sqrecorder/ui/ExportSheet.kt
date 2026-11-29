@@ -48,13 +48,13 @@ class ExportSheet:BottomSheetDialogFragment(){
    else->exportPrivate(source,outName)
   }
  }
- private fun exportTo(uri:Uri){val src=sourcePath?.let(::File)?.takeIf{it.isFile}?:run{error("Source unavailable");return};copyWithProgress(src){requireContext().contentResolver.openOutputStream(uri,"w")?:error("SAF stream unavailable")}}
+ private fun exportTo(uri:Uri){val src=sourcePath?.let(::File)?.takeIf{it.isFile}?:run{error("Source unavailable");return};copyWithProgress(src){requireContext().contentResolver.openOutputStream(uri,"w") ?: throw java.io.IOException("SAF stream unavailable")}}
  private fun exportPrivate(src:File,outName:String){val dir=File(requireContext().filesDir,"exports");if(!dir.exists()&&!dir.mkdirs()){error("Private export folder cannot be created");return};val dest=File(dir,outName);if(dest.exists()){error("Destination exists; refusing overwrite");return};copyWithProgress(src){FileOutputStream(dest)}}
  private fun exportDownloads(src:File,outName:String){
   if(android.os.Build.VERSION.SDK_INT<29){error("Downloads provider requires Android 10+. Select SAF for this device.");return}
   val values=ContentValues().apply{put(MediaStore.Downloads.DISPLAY_NAME,outName);put(MediaStore.Downloads.MIME_TYPE,"audio/wav");put(MediaStore.Downloads.IS_PENDING,1)}
   val uri=requireContext().contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI,values)?:run{error("Downloads item creation failed");return}
-  try{copyWithProgress(src){requireContext().contentResolver.openOutputStream(uri,"w")?:error("Downloads stream unavailable")};values.clear();values.put(MediaStore.Downloads.IS_PENDING,0);requireContext().contentResolver.update(uri,values,null,null)}
+  try{copyWithProgress(src){requireContext().contentResolver.openOutputStream(uri,"w") ?: throw java.io.IOException("Downloads stream unavailable")};values.clear();values.put(MediaStore.Downloads.IS_PENDING,0);requireContext().contentResolver.update(uri,values,null,null)}
   catch(e:Exception){requireContext().contentResolver.delete(uri,null,null);error("Downloads export failed: ${e.message}")}
  }
  private fun copyWithProgress(src:File,open:() -> java.io.OutputStream){
