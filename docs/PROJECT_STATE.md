@@ -5,7 +5,7 @@ Updated: 2026-11-29, from GitHub commit/workflow metadata. This is a remote repo
 ## Exact repository heads (sync order ORD-G-004)
 | Ref | Exact SHA | State |
 |---|---|---|
-| `main` | `33b16221a93d0e6aaf9e0e6ea7b2c5e48419c200` | Last synchronized HEAD before this state refresh; this state commit will advance main. |
+| `main` | `ea14c6cc13c16cf3645a1a220db3e0f03113ae40` | Last synchronized HEAD before final state update; this state commit will advance main. |
 | `b4-b5-controlled-validation-candidate` | `b13c09faffc3ff46f23d4a91d531bca03ae7bb83` | PR #7 head; not merged. |
 
 Git metadata date authority: main's pre-state commit `1ca46e8413759e595c94b49f3df9444c02bf0ee7` was authored 2026-11-27T05:55:25Z. ORD-G-004 documentation commits are dated 2026-11-29T00:27:46Z–00:28:03Z. The full exact main linear history (23 commits), subsequent ORD-G-004 main commits through `52e8f7cada13547d57cd4a5f1aa2e1ae1850c969`, and the 32 candidate commits newer than stale anchor `5806f784325e4e7fda7b7ec566ca6ae1ad04190e` are recorded in `docs/ledger/ORD-G-004-commit-ledger.md`.
@@ -14,8 +14,8 @@ Git metadata date authority: main's pre-state commit `1ca46e8413759e595c94b49f3d
 - Governance bootstrap on main: AGENTS `81d3bae73427581e6f844cb9355ec28c72fab7df`; ORDERS `358971432416ebaf56f32cc9a4bcb95db4f7424a`; AMENDMENTS `28c1ddebe2012bcded4792277e3e8549e7150bbb`; REVIEWS `24382061ef83272fac947ea0ac058d60243d8eba`; MASTER_PLAN placeholder `81094dfb2762f0a7e65b28ff5aa54fe78e0318df`.
 - README honesty rewrite: `75fa18d36120eb16edf7832491a9ad81e5eab4d9`. It now separates Rust-only main from candidate branch KMP/Android work and removes false shipped-feature claims.
 - Current 16-section ORD-G-003 disclosure committed on main: `653605ed31a06113111c1f9bc48d79003b3d890e`.
-- Commit metadata ledger committed on main: `f8f6dd68dd3055ef89d1015f7b1e3d9209d0ed11`; ledger extension `33b16221a93d0e6aaf9e0e6ea7b2c5e48419c200`.
-- Latest disclosure refresh: `52e8f7cada13547d57cd4a5f1aa2e1ae1850c969`.
+- Commit metadata ledger committed on main: `f8f6dd68dd3055ef89d1015f7b1e3d9209d0ed11`; ledger extensions `33b16221a93d0e6aaf9e0e6ea7b2c5e48419c200`, `018e2dada949a4fd7e0f4f0111b7511c958a729f`, `ea14c6cc13c16cf3645a1a220db3e0f03113ae40`.
+- Latest disclosure refresh: `55c9723abdf4645f190e63a0549d41caa0e8b90a`.
 - Original planner ORD-G-001, canonical master plan, A1–A33 source texts: UNKNOWN/not supplied. Files state this explicitly; no fabricated canonical plan or amendment.
 
 ## Exact-head CI truth (candidate SHA b13c09f)
@@ -23,7 +23,7 @@ Git metadata date authority: main's pre-state commit `1ca46e8413759e595c94b49f3d
 |---|---:|---|---|
 | Rust contract validation | `46158629269` | SUCCESS | Exact candidate SHA |
 | Cross-platform contract matrix | `46158629266` | SUCCESS, 6/6 jobs | Exact candidate SHA; Rust/KMP Linux/macOS/Windows |
-| Android Vault | `46158629178` | Attempt 1 FAILURE; attempt 2 IN_PROGRESS (job 141170202681; setup/SDK/Rust/host tests PASS, app assemble/unit currently running) | Exact candidate SHA; attempt-2 job `141170202681` |
+| Android Vault | `46158629178` | Attempt 1 FAILURE; attempt 2 IN_PROGRESS (job 141170202681; through app assemble/unit and API emulator startup PASS; API36 bridge test still running, API23 step pending) | Exact candidate SHA; attempt-2 job `141170202681` |
 
 Attempt 1 Android failure, job `141022338279`: API23 connected device test could not install the AndroidTest APK; log reports `Failed to create install session with pm install-create ...`, `Could not access the Package Manager. Is the system running?`, cleanup `DELETE_FAILED_INTERNAL_ERROR`, and 0 tests started. App assemble/unit and API36 bridge steps passed. Root cause is **not proven to be source code**. Hypothesis only: API23 emulator Package Manager/install-session state instability. Rerun/clean emulator diagnostics are required. No contract edit or workaround was made for this failure.
 
@@ -51,3 +51,11 @@ Every main-history commit is enumerated in the linked commit ledger with Git aut
 
 ## ORD-G-004 live rerun update
 GitHub attempt 2 run `46158629178`, job `141170202681`, exact SHA `b13c09faffc3ff46f23d4a91d531bca03ae7bb83`. Latest job query showed steps 1–8 completed successfully (checkout, JDK, SDK, Gradle, Rust targets/JNI, Android host tests); step 9 Android app assemble/unit was IN_PROGRESS; emulator/API23 steps not yet started. No conclusion yet. Current main synchronized parent SHA before this state update: `33b16221a93d0e6aaf9e0e6ea7b2c5e48419c200`; resulting commit SHA is returned by GitHub and recorded in final report.
+
+
+## ORD-G-004 final live check (last query)
+- Current synchronized main parent: `ea14c6cc13c16cf3645a1a220db3e0f03113ae40`; final state commit advances main; exact resulting SHA is in the GitHub response/final report.
+- Candidate PR #7 remains `b13c09faffc3ff46f23d4a91d531bca03ae7bb83`.
+- PR #2 exact-head checks at `d2a2489fe533a4b751fdcd5786977fd1b7687627`: Rust `46125029075` PASS; matrix `46125029025` PASS; Android `46125029053` PASS.
+- PR #7 Android rerun attempt 2 `46158629178`, job `141170202681`, last queried IN_PROGRESS at API36 device test; API23 stage not yet reached. Do not label it PASS or final.
+- Latest ledger extension commit metadata: `ea14c6cc13c16cf3645a1a220db3e0f03113ae40` — 2026-11-29T00:31:39Z, Bannerism1, `docs(ledger): record latest disclosure and prior ledger commits`.
