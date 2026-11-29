@@ -39,6 +39,7 @@ public class LibraryFragment : Fragment() {
     private lateinit var adapter: RecordingAdapter
     private lateinit var model: LibraryViewModel
     private var query = ""
+    private var newestFirst = true
 
     override fun onCreateView(inflater: android.view.LayoutInflater, parent: ViewGroup?, state: Bundle?): android.view.View {
         val host = requireActivity() as? LibraryRepositoryHost
@@ -51,6 +52,7 @@ public class LibraryFragment : Fragment() {
         val root = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(16, 16, 16, 8) }
         val search = EditText(context).apply { hint = "Search recordings"; setSingleLine(true) }
         root.addView(search, LinearLayout.LayoutParams(-1, -2))
+        root.addView(android.widget.Button(context).apply { text = "Sort: newest first"; setOnClickListener { newestFirst = !newestFirst; text = if (newestFirst) "Sort: newest first" else "Sort: oldest first"; render(model.items.value) } }, LinearLayout.LayoutParams(-1, -2))
         val list = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }
         adapter = RecordingAdapter(::confirmDelete)
         list.adapter = adapter
@@ -65,7 +67,7 @@ public class LibraryFragment : Fragment() {
     }
 
     private fun render(items: List<LibraryRecording>) =
-        adapter.submit(items.filter { it.title.contains(query, ignoreCase = true) || it.filePath.contains(query, ignoreCase = true) })
+        adapter.submit(items.filter { it.title.contains(query, ignoreCase = true) || it.filePath.contains(query, ignoreCase = true) }.let { filtered -> if (newestFirst) filtered.sortedByDescending { it.createdAt } else filtered.sortedBy { it.createdAt } })
 
     private fun confirmDelete(item: LibraryRecording) {
         AlertDialog.Builder(requireContext()).setTitle("Delete recording?")
