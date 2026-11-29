@@ -410,3 +410,11 @@ Runner evidence:
 - Latest Android run `46153810154` targets corrected current head `bef7e321edfd44fde27576b5160e702d19df3ba2` and is **in progress** at this evidence update. No Android app-unit/emulator pass is claimed yet.
 
 The candidate remains draft/open/unmerged. SQJ-to-authenticated finalization/recovery, crash-cut/fault matrix, physical-device validation, independent security review, and final exact-head CI are still acceptance gates.
+
+
+## ORD-G-004 API23 emulator retry and CI correction — 2026-11-29
+
+- Android Vault workflow `46158629178`, attempt 2, exact pre-fix candidate SHA `b13c09faffc3ff46f23d4a91d531bca03ae7bb83`, failed in API23 connected AndroidTest install before any tests ran (0 tests). Exact log: `Failed to install split APK(s)`; `pm install-create -r -t -S 2703868` returned `Could not access the Package Manager. Is the system running?`; emulator cleanup also reported `DELETE_FAILED_INTERNAL_ERROR`. API36 bridge, app assembly/unit, JNI and host contracts passed on that run.
+- Reproduced the same failure on attempt 1 and attempt 2. Confirmed proximate failure: API23 emulator Package Manager/install session unavailable; deeper system cause remains **UNKNOWN**. Hypothesis: API23 emulator system_server/Package Manager boot or state instability. No crypto/product contract defect is proven by this log.
+- Workflow-only fix commit `8e0be2d12f87b92e5489eb16b8d9b1074332a1c0`: capture Gradle output; retry once only when the exact Package Manager install failure signature occurs; reboot AVD; bounded boot/PM health check; collect service/dumpsys/logcat on persistent failure. Any other Gradle/test failure exits without retry. This is diagnostics/recovery, not a test bypass or acceptance waiver.
+- Exact-head CI for the workflow correction and resulting branch SHA is pending. Do not claim API23 pass until the rerun reaches and completes the provider test on the same latest SHA.
