@@ -709,3 +709,17 @@ Final-SHA run ledger (bb6f0bf8e724bf7415365bd67287052453a84043): Rust 4621023424
 | b40ab419d3efb7ae9631d4f8b93d3eb64256936f | Project-state final SHA/run-ID update |
 
 Ledger is append-only evidence; the commit produced by this update is the next ledger snapshot and is recorded by the following snapshot entry.
+
+
+## ORD-G-007 candidate commits and exact failure evidence
+
+| Commit SHA | Scope |
+|---|---|
+| 5ebd0c3a98eaa3412333299a4585a1ca79af5570 | Fix Android SQVE sink compile error; restore repeat-finalize idempotence in correct method |
+| 20b47104b0197eba250a1443ff1b05d1d7cc78a5 | Common domain VaultAnchorState + seal presentation contract |
+| fd121cbc6207f1fb352e99526fda1fe0460e785b | Domain tests: pending badge and independent integrity classification |
+| 218ba5925bf4f62d74688c7a8be031863b2f99ed | R6 anchor-deferral threat model |
+
+Failure evidence: run 46210234217, job 141182891076, failed step "Assemble Android recorder application and run unit tests"; compileDebugKotlin errors: unresolved pcmBytes at sink source lines 54/55, return type mismatch Unit vs Long at line 56. Tests never executed; report artifact absent as expected after compile failure. Fix SHA 5ebd0c3a98eaa3412333299a4585a1ca79af5570, Android run 46211125233 still IN_PROGRESS at last poll.
+
+G7-2..G7-4 remain unclosed: no SQVE+SQJ publish commitment implementation, no end-to-end coordinator wiring/auth-open issuance, no migration fixture E2E, no commitment-authenticated recovery. Do not claim acceptance.
