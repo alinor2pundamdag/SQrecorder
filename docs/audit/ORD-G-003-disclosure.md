@@ -209,3 +209,12 @@ Latest candidate exact SHA: bb6f0bf8e724bf7415365bd67287052453a84043. The API23 
 - Cross-platform run 46210234183 — QUEUED.
 - Android Vault/API23 run 46210234217 — PENDING.
 Prior SHA 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a had Rust + all six matrix jobs green, but those results do not substitute for exact final SHA checks. No final API23 pass or second run ID yet.
+
+
+## ORD-G-007 implementation checkpoint (candidate as of this disclosure)
+
+- Failure run 46210234217 / job 141182891076: confirmed Kotlin source compile failure at SqveV2EncryptedWavSink.kt lines 54-56; exact failing step was Android app assembly + unit-test task, before tests/report generation.
+- Corrective source commit: 5ebd0c3a98eaa3412333299a4585a1ca79af5570. It moves repeat-finalization logic into finish(pcmBytes) and makes writePcm fail closed after finalize. Android rerun 46211125233 on that SHA was IN_PROGRESS at last poll.
+- Anchor-state common contract commit 20b47104b0197eba250a1443ff1b05d1d7cc78a5; orthogonality tests fd121cbc6207f1fb352e99526fda1fe0460e785b.
+- R6 threat model commit 218ba5925bf4f62d74688c7a8be031863b2f99ed.
+- R1/R2 commitment persistence, finalization coordinator wiring, auth-open context integration, legacy fixture migration, authenticated crash-window recovery, full final-SHA gate and two Android greens remain NOT ACCEPTED / incomplete. No release gate inferred from documentation commits.
