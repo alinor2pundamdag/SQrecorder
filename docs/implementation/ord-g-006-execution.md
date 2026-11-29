@@ -11,13 +11,14 @@ Planner: QWEN-PRIME. Implementer: execution agent. No merge or release acceptanc
 | G6-3 durable-store tests | 1da276b3b0740dd2293bc5b0d121e782280937c7 | Injected ENOSPC preserves stage/no journal commit; post-publish journal-failure crash cut is observable |
 | G6-4 SQMOTION | 60de362488cfb339ca02e057351d4befa621ba1d | docs/contracts/sqmotion-v1.md |
 | G6-4 splash schema | 6468c5c7f4ff357248c6cd8d526a813ba8c23c87 | docs/contracts/splash-video-v1.schema.json |
+| G6-4 schema validation fix | 512f35acfd7535a90aa47ff2bc0e9f76d03c8e83 | JSON parsed after escaping the file-extension regexes |
 | G6-3 matrix | 2682a3b3628321cc3791240e01e506945f35d58c | docs/validation/ord-g-006-fault-injection-matrix.md |
 | G6-6 crypto checklist | d0a89d3095b3572c5d480b5df305f205702a8a51 | docs/security/ord-g-006-crypto-self-audit.md |
 | G6-6 evidence typo correction | d339b3287b0825fe96454fec17045f8e1134af9c | corrected SQJ source blob identifier |
 | G6-2 sink finalize retry | 33ceeae501024123d6ce21ffe64a4e12934db278 | repeated same-PCM finish verifies existing envelope and returns same byte count |
 | G6-2 sink tests | 5e22c3c19b4ea5d11d08edc6e05a9e50720454b5 | repeated-finalize and truncated terminal ciphertext rejection |
 
-Candidate PR head at this checkpoint is 5e22c3c19b4ea5d11d08edc6e05a9e50720454b5 (PR #7 remains draft/open/unmerged).
+Candidate PR head at this checkpoint is 512f35acfd7535a90aa47ff2bc0e9f76d03c8e83 (PR #7 remains draft/open/unmerged).
 
 ## G6-2 — security integration status
 
