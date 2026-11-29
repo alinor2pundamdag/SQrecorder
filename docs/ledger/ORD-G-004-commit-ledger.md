@@ -672,3 +672,12 @@ Earlier exact SHA 897cde0a5e5df261a379a1b4e9c229ed42e1c363 Android run 462071106
 Commit granularity note: GitHub Contents API commits in this execution were applied as individual branch commits, not a single atomic G6 push. The final source commit triggers the exact-head workflow set. Do not infer that the earlier commits share the final SHA.
 
 P0 acceptance remains OPEN: service-to-durable-store finalization integration, authenticated SQAC anchor bound to final artifact/journal, non-destructive authenticated startup recovery, migration-preservation proof, and complete fault/device matrix.
+
+
+## ORD-G-006 final candidate CI status amendment
+
+Exact candidate SHA: 8c176f3e157c21d66cd2026d3c76c5f58cc52c9a.
+- Rust run 46209992518 — SUCCESS; cargo fmt, native C/C++ ABI layout, workspace tests, Clippy.
+- Cross-platform run 46209992496 — SUCCESS; all 6 KMP/Rust platform jobs completed green.
+- Android run 46209992508 — PENDING/QUEUED at query. No API23 test conclusion.
+The earlier Rust failure run 46209944637 at SHA 8173830 was only a rustfmt diff in the new fault tests; corrected in commit 8c176f3e and rerun green at the final SHA.
