@@ -9,6 +9,8 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.alinor.sqrecorder.ui.library.LibraryActivity
+import com.alinor.sqrecorder.ui.settings.SettingsActivity
+
 public class RecorderActivity:Activity(){
  private lateinit var status:TextView
  override fun onCreate(savedInstanceState:Bundle?){
@@ -17,7 +19,8 @@ public class RecorderActivity:Activity(){
   val start=Button(this).apply{text="Start recording";setOnClickListener{requestCapturePermissionAndStart()}}
   val stop=Button(this).apply{text="Stop and finalize";setOnClickListener{startService(Intent(this@RecorderActivity,CaptureForegroundService::class.java).setAction(CaptureForegroundService.ACTION_STOP));status.text="Stop requested · finalizing encrypted SQVE"}}
   val library=Button(this).apply{text="Library";setOnClickListener{startActivity(Intent(this@RecorderActivity,LibraryActivity::class.java))}}
-  setContentView(LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(24,24,24,24);addView(status);addView(start);addView(stop);addView(library)})
+  val settings=Button(this).apply{text="Settings";setOnClickListener{startActivity(Intent(this@RecorderActivity,SettingsActivity::class.java))}}
+  setContentView(LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(24,24,24,24);addView(status);addView(start);addView(stop);addView(library);addView(settings)})
  }
  private fun requestCapturePermissionAndStart(){if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO),REQUEST_MIC);return};startCapture()}
  private fun startCapture(){if(Build.VERSION.SDK_INT<Build.VERSION_CODES.M){status.text="Encrypted capture requires Android 6/API 23 or newer. Plaintext fallback is disabled.";return}
