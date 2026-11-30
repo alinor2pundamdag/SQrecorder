@@ -25,7 +25,7 @@ public interface LibraryDataSource {
     public suspend fun delete(id: String)
 }
 public data class LibraryRecording(
-    val id: String, val title: String, val filePath: String, val durationMs: Long, val createdAt: Long, val sizeBytes: Long
+    val id: String, val title: String, val filePath: String, val durationMs: Long, val createdAt: Long, val sizeBytes: Long, val tags: Set<String> = emptySet()
 )
 
 public class LibraryViewModel(private val source: LibraryDataSource) : ViewModel() {
@@ -40,6 +40,9 @@ public class LibraryFragment : Fragment() {
     private lateinit var model: LibraryViewModel
     private var query = ""
     private var newestFirst = true
+    private var longestFirst = false
+    private var dateWindowMs = 0L
+    private var tagFilter = ""
 
     override fun onCreateView(inflater: android.view.LayoutInflater, parent: ViewGroup?, state: Bundle?): android.view.View {
         val host = requireActivity() as? LibraryRepositoryHost
@@ -52,7 +55,27 @@ public class LibraryFragment : Fragment() {
         val root = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(16, 16, 16, 8) }
         val search = EditText(context).apply { hint = "Search recordings"; setSingleLine(true) }
         root.addView(search, LinearLayout.LayoutParams(-1, -2))
-        root.addView(android.widget.Button(context).apply { text = "Sort: newest first"; setOnClickListener { newestFirst = !newestFirst; text = if (newestFirst) "Sort: newest first" else "Sort: oldest first"; render(model.items.value) } }, LinearLayout.LayoutParams(-1, -2))
+        val filters = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+        filters.addView(android.widget.Button(context).apply {
+            text = "Date: all"
+            setOnClickListener {
+                dateWindowMs = when (dateWindowMs) { 0L -> 7L*24*60*60*1000; 7L*24*60*60*1000 -> 30L*24*60*60*1000; else -> 0L }
+                text = when(dateWindowMs){0L->"Date: all";7L*24*60*60*1000->"Date: 7 days";else->"Date: 30 days"}
+                render(model.items.value)
+            }
+        }, LinearLayout.LayoutParams(0,-2,1f))
+        filters.addView(android.widget.Button(context).apply {
+            text = "Sort: newest"
+            setOnClickListener { longestFirst = !longestFirst; newestFirst = !newestFirst; text = if(longestFirst) "Sort: duration" else if(newestFirst) "Sort: newest" else "Sort: oldest"; render(model.items.value) }
+        }, LinearLayout.LayoutParams(0,-2,1f))
+        root.addView(filters, LinearLayout.LayoutParams(-1,-2))
+        val tags = EditText(context).apply { hint = "Filter by tag"; setSingleLine(true) }
+        root.addView(tags, LinearLayout.LayoutParams(-1,-2))
+        tags.addTextChangedListener(object: android.text.TextWatcher {
+            override fun beforeTextChanged(s:CharSequence?,start:Int,count:Int,after:Int)=Unit
+            override fun onTextChanged(s:CharSequence?,start:Int,before:Int,count:Int){tagFilter=s?.toString().orEmpty();render(model.items.value)}
+            override fun afterTextChanged(s:android.text.Editable?)=Unit
+        })
         val list = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }
         adapter = RecordingAdapter(::confirmDelete)
         list.adapter = adapter
@@ -66,8 +89,19 @@ public class LibraryFragment : Fragment() {
         return root
     }
 
-    private fun render(items: List<LibraryRecording>) =
-        adapter.submit(items.filter { it.title.contains(query, ignoreCase = true) || it.filePath.contains(query, ignoreCase = true) }.let { filtered -> if (newestFirst) filtered.sortedByDescending { it.createdAt } else filtered.sortedBy { it.createdAt } })
+    private fun render(items: List<LibraryRecording>) {
+        val now = System.currentTimeMillis()
+        val filtered = items.filter { item ->
+            (item.title.contains(query, ignoreCase = true) || item.filePath.contains(query, ignoreCase = true)) &&
+                (dateWindowMs == 0L || item.createdAt >= now - dateWindowMs) &&
+                (tagFilter.isBlank() || item.tags.any { it.contains(tagFilter.trim(), ignoreCase = true) })
+        }
+        adapter.submit(when {
+            longestFirst -> filtered.sortedByDescending { it.durationMs }
+            newestFirst -> filtered.sortedByDescending { it.createdAt }
+            else -> filtered.sortedBy { it.createdAt }
+        })
+    }
 
     private fun confirmDelete(item: LibraryRecording) {
         AlertDialog.Builder(requireContext()).setTitle("Delete recording?")
