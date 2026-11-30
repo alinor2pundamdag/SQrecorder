@@ -1,5 +1,7 @@
 package com.alinor.sqrecorder.ui.record
 
+import com.alinor.sqrecorder.R
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
