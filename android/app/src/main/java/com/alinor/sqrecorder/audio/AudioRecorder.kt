@@ -76,7 +76,7 @@ class AudioRecorder(
             runCatching { recorder.stop() }
             try { wav?.close() } finally {
                 recorder.release()
-                output.delete()
+                if (wav != null) output.delete()
             }
             throw failure
         }
