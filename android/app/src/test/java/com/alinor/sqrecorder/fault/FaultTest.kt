@@ -60,4 +60,14 @@ class FaultTest{
    assertEquals("simulated crash during staging",thrown?.message);assertTrue(staged.exists());assertFalse(published.exists());assertEquals(37L,staged.length())
   }finally{dir.deleteRecursively()}
  }
+ @Test fun crashRecoveryDoesNotPublishUnfinalizedStage(){
+  val dir=Files.createTempDirectory("sqrec-fault-unfinalized").toFile();try{
+   val sid=UUID.randomUUID();val journal=File(dir,"session-$sid.sqj");val part=File(dir,"voice.wav.part");val final=File(dir,"voice.wav")
+   part.writeBytes(ByteArray(2048){(it%251).toByte()})
+   CaptureSessionJournal.create(journal,sid).use{it.append(CaptureSessionJournal.RECORD_SESSION_CREATED,10);it.append(CaptureSessionJournal.RECORD_CAPTURE_STARTED,20)}
+   val recovered=CaptureSessionJournal.scan(journal);assertTrue(recovered.valid);assertFalse(recovered.finalized)
+   assertTrue(part.exists());assertFalse(final.exists())
+  }finally{dir.deleteRecursively()}
+ }
+
 }
