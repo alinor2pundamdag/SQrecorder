@@ -53,3 +53,5 @@ Checkpoint T2: App-level connected instrumentation test availability inspected. 
 Checkpoint T3: Exact ABI-split APK byte sizes and threshold comparison recorded from Pack 3 CI output.
 
 Checkpoint T4: Coverage configuration checked in project Gradle files/workflows; JaCoCo/coverage task absent. Coverage explicitly marked NOT CONFIGURED, not zero.
+
+Checkpoint T5: Final evidence table, exact run/artifact references, size metrics, caveats, and FAIL / INCOMPLETE verdict committed. This report does not claim local execution or unconfigured instrumentation/coverage.
