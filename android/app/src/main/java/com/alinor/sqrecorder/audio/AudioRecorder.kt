@@ -6,10 +6,12 @@ import android.media.AudioFormat
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.nio.ByteBuffer
+import java.util.concurrent.atomic.AtomicReference
 
 /** Captures microphone PCM16 mono and writes a finalized WAV through the bounded-memory WavWriter. */
 class AudioRecorder(
-    private val sampleRate: Int = 48_000,
+    private val sampleRate: Int = 44_100,
 ) : CaptureBackend {
     private val monitor = Object()
     @Volatile private var recording = false
@@ -19,6 +21,8 @@ class AudioRecorder(
     private var worker: Thread? = null
     private var startedAt = 0L
     @Volatile private var workerFailure: Throwable? = null
+    private val latestPcm = AtomicReference(ByteArray(0))
+    private val latestPcmLimit = 16 * 1024
 
     init {
         require(sampleRate in 8_000..192_000) { "Unsupported PCM sample rate" }
@@ -85,7 +89,13 @@ class AudioRecorder(
                 if (!recording) break
                 val count = recorder.read(pcm, 0, pcm.size, AudioRecord.READ_BLOCKING)
                 when {
-                    count > 0 -> wav.writePcm16(pcm, length = count - count % 2)
+                    count > 0 -> {
+                        val valid = count - count % 2
+                        wav.writePcm16(pcm, length = valid)
+                        val snapshot = ByteArray(minOf(valid, latestPcmLimit))
+                        pcm.copyInto(snapshot, endIndex = snapshot.size)
+                        latestPcm.getAndSet(snapshot).fill(0)
+                    }
                     count == AudioRecord.ERROR_DEAD_OBJECT ->
                         throw IOException("AudioRecord device was disconnected")
                     count == AudioRecord.ERROR_INVALID_OPERATION ->
@@ -130,6 +140,25 @@ class AudioRecorder(
         return elapsed
     }
 
+    /** Public entry point matching the recorder-facing contract. */
+    fun startRecording(output: File) = start(output)
+
+    /** Stop capture, finalize output and release the native recorder. */
+    fun stopRecording(): Long {
+        val elapsed = stop()
+        release()
+        return elapsed
+    }
+
+    /** Returns the most recent bounded PCM16 block in a caller-owned direct buffer. */
+    fun getAudioData(): ByteBuffer {
+        val snapshot = latestPcm.get()
+        return ByteBuffer.allocateDirect(snapshot.size).apply {
+            put(snapshot)
+            flip()
+        }.asReadOnlyBuffer()
+    }
+
     override fun release() {
         recording = false
         paused = false
@@ -145,5 +174,6 @@ class AudioRecorder(
         }
         audioRecord = null
         worker = null
+        latestPcm.getAndSet(ByteArray(0)).fill(0)
     }
 }
