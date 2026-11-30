@@ -1,4 +1,4 @@
-package com.alinor.sqrecorder.vault
+package com.alinor.sqrecorder.vault.android
 
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
