@@ -49,3 +49,5 @@ APK largest split: **11.857195 MB**; combined split outputs: **23.713492 MB**.
 
 
 Checkpoint T2: App-level connected instrumentation test availability inspected. No app androidTest source suite exists; the app-level task was not falsely recorded as executed. Existing Vault-module API 36 connected test is documented as a separate validation.
+
+Checkpoint T3: Exact ABI-split APK byte sizes and threshold comparison recorded from Pack 3 CI output.
