@@ -152,7 +152,7 @@ class AudioRecorder(
 
     /** Returns the most recent bounded PCM16 block in a caller-owned direct buffer. */
     fun getAudioData(): ByteBuffer {
-        val snapshot = latestPcm.get()
+        val snapshot = latestPcm.get().copyOf()
         return ByteBuffer.allocateDirect(snapshot.size).apply {
             put(snapshot)
             flip()

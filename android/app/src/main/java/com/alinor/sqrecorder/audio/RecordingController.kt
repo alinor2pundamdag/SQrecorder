@@ -21,14 +21,6 @@ interface CaptureBackend {
     fun resume()
     fun stop(): Long
     fun release()
-    /** Snapshot accessor for callers that do not collect StateFlow. */
-    fun getCurrentState(): CaptureState = mutableState.value
-
-    /** Run blocking backend transitions away from the main/UI thread. */
-    suspend fun startAsync(name: String = "recording-${System.currentTimeMillis()}.wav") = withContext(Dispatchers.IO) { start(name) }
-    suspend fun pauseAsync() = withContext(Dispatchers.IO) { pause() }
-    suspend fun resumeAsync() = withContext(Dispatchers.IO) { resume() }
-    suspend fun stopAsync(): File? = withContext(Dispatchers.IO) { stop() }
 }
 
 /** Owns the capture lifecycle and exposes immutable state to UI observers. */
@@ -90,4 +82,15 @@ class RecordingController(
             throw failure
         }
     }
+
+    /** Snapshot accessor for callers that do not collect StateFlow. */
+    fun getCurrentState(): CaptureState = mutableState.value
+
+    /** Run blocking backend transitions away from the main/UI thread. */
+    suspend fun startAsync(name: String = "recording-${System.currentTimeMillis()}.wav") =
+        withContext(Dispatchers.IO) { start(name) }
+    suspend fun pauseAsync() = withContext(Dispatchers.IO) { pause() }
+    suspend fun resumeAsync() = withContext(Dispatchers.IO) { resume() }
+    suspend fun stopAsync(): File? = withContext(Dispatchers.IO) { stop() }
+
 }
