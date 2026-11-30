@@ -25,7 +25,7 @@ interface CaptureBackend {
     fun getCurrentState(): CaptureState = mutableState.value
 
     /** Run blocking backend transitions away from the main/UI thread. */
-    suspend fun startAsync(name: String = "recording-${Date().time}.wav") = withContext(Dispatchers.IO) { start(name) }
+    suspend fun startAsync(name: String = "recording-${System.currentTimeMillis()}.wav") = withContext(Dispatchers.IO) { start(name) }
     suspend fun pauseAsync() = withContext(Dispatchers.IO) { pause() }
     suspend fun resumeAsync() = withContext(Dispatchers.IO) { resume() }
     suspend fun stopAsync(): File? = withContext(Dispatchers.IO) { stop() }
