@@ -1,6 +1,7 @@
 package com.alinor.sqrecorder
 
 import android.app.Application
+import com.google.android.material.color.DynamicColors
 import android.os.StrictMode
 import android.util.Log
 
@@ -8,6 +9,7 @@ import android.util.Log
 class SQRecorderApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        DynamicColors.applyToActivitiesIfAvailable(this)
         if (!BuildConfig.DEBUG) return
 
         StrictMode.setThreadPolicy(
