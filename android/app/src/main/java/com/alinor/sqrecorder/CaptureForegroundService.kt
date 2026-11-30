@@ -1,9 +1,6 @@
 package com.alinor.sqrecorder
 
 import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -327,25 +324,9 @@ public class CaptureForegroundService : Service() {
   }
  }
 
- private fun createNotificationChannel() {
-  if (Build.VERSION.SDK_INT >= 26) {
-   getSystemService(NotificationManager::class.java).createNotificationChannel(
-    NotificationChannel(CHANNEL_ID, "SQRecorder capture", NotificationManager.IMPORTANCE_LOW)
-     .apply { description = "Persistent notice while microphone capture is active" }
-   )
-  }
- }
+ private fun createNotificationChannel() { SqNotifications.createCaptureChannel(this) }
 
- private fun notification(): Notification {
-  val stop = PendingIntent.getService(this, 1,
-   Intent(this, CaptureForegroundService::class.java).setAction(ACTION_STOP),
-   PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-  val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL_ID) else Notification.Builder(this)
-  return builder.setSmallIcon(android.R.drawable.ic_btn_speak_now)
-   .setContentTitle("SQRecorder is recording")
-   .setContentText("Microphone active · tap Stop to finalize")
-   .setOngoing(true).addAction(android.R.drawable.ic_media_pause, "Stop", stop).build()
- }
+ private fun notification(): Notification = SqNotifications.buildCaptureNotification(this, Intent(this, CaptureForegroundService::class.java).setAction(ACTION_STOP))
 
  override fun onBind(intent: Intent?): IBinder? = null
 
