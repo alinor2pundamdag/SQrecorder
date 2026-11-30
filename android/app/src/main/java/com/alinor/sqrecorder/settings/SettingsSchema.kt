@@ -205,7 +205,15 @@ object SettingsSchema {
         check(all.all(::defaultIsValid)) { "Every default must satisfy its validator" }
     }
 
-    private fun defaultIsValid(spec: SettingSpec<*>): Boolean = when (spec) {\n        is BooleanSetting -> spec.validate(spec.defaultValue)\n        is IntSetting -> spec.validate(spec.defaultValue)\n        is DoubleSetting -> spec.validate(spec.defaultValue)\n        is TextSetting -> spec.validate(spec.defaultValue)\n        is ChoiceSetting -> spec.validate(spec.defaultValue)\n    }\n\n    fun find(key: String): SettingSpec<out Any>? =
+    private fun defaultIsValid(spec: SettingSpec<*>): Boolean = when (spec) {
+        is BooleanSetting -> spec.validate(spec.defaultValue)
+        is IntSetting -> spec.validate(spec.defaultValue)
+        is DoubleSetting -> spec.validate(spec.defaultValue)
+        is TextSetting -> spec.validate(spec.defaultValue)
+        is ChoiceSetting -> spec.validate(spec.defaultValue)
+    }
+
+    fun find(key: String): SettingSpec<out Any>? =
         SettingId.entries.firstOrNull { it.name.equals(key.replace('-', '_'), ignoreCase = true) }
             ?.let(byId::get)
 }
