@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp">
+<com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Search recordings by title">
+<com.google.android.material.textfield.TextInputEditText android:id="@+id/library_search" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:imeOptions="actionSearch"/>
+</com.google.android.material.textfield.TextInputLayout>
+<Spinner android:id="@+id/library_sort" android:layout_width="match_parent" android:layout_height="48dp" android:contentDescription="Sort recordings"/>
+<TextView android:id="@+id/library_empty" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:text="No recordings yet" android:textAppearance="?attr/textAppearanceBodyLarge" android:visibility="gone"/>
+<androidx.recyclerview.widget.RecyclerView android:id="@+id/library_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:paddingBottom="8dp"/>
+</LinearLayout>
