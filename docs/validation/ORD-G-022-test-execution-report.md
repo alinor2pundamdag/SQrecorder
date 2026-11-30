@@ -46,3 +46,6 @@ APK largest split: **11.857195 MB**; combined split outputs: **23.713492 MB**.
 - CI evidence is verified; commands were not run locally in this assistant runtime.
 - Vault emulator bridge success does not substitute for app instrumentation.
 - No coverage percentage or nonexistent test count is claimed.
+
+
+Checkpoint T2: App-level connected instrumentation test availability inspected. No app androidTest source suite exists; the app-level task was not falsely recorded as executed. Existing Vault-module API 36 connected test is documented as a separate validation.
