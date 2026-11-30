@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.StateFlow
 import java.io.Closeable
 import java.util.Locale
 
-/** Injectable speech backend; a whisper.cpp JNI adapter can implement this contract without changing UI. */
 interface TranscriptionBackend : Closeable {
     fun start(onText: (String) -> Unit, onError: (Throwable) -> Unit)
     fun stop()
@@ -24,11 +23,7 @@ interface TranscriptionBackend : Closeable {
 
 enum class TranscriptionStatus { IDLE, LISTENING, STOPPED, FAILED }
 
-/**
- * Streaming transcript facade. Permission must be granted by the Activity before start;
- * this class checks RECORD_AUDIO and never requests permission from a non-UI context.
- * Android SpeechRecognizer is a microphone service, not a PCM-file/offline decoder.
- */
+/** Permission is granted by the Activity; this engine checks it and never prompts from a service. */
 class TranscriptionEngine(
     private val backend: TranscriptionBackend,
     private val hasRecordAudioPermission: () -> Boolean = { true },
@@ -72,7 +67,7 @@ class TranscriptionEngine(
     }
 
     companion object {
-        /** Construct on the main thread; the native recognizer callbacks are delivered there. */
+        /** Call on main thread. Native Android recognizer uses its own microphone session. */
         fun createNative(context: Context, locale: Locale = Locale.getDefault()): TranscriptionEngine {
             val app = context.applicationContext
             val permission = { ContextCompat.checkSelfPermission(app, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED }
@@ -80,6 +75,7 @@ class TranscriptionEngine(
             val backend = object : TranscriptionBackend {
                 override fun start(onText: (String) -> Unit, onError: (Throwable) -> Unit) {
                     val sr = recognizer ?: throw IllegalStateException("No Android speech recognition service is available")
+                    val reportError = onError
                     val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                         putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale.toLanguageTag())
                         putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
@@ -94,7 +90,7 @@ class TranscriptionEngine(
                         override fun onPartialResults(results: Bundle?) {
                             results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let(onText)
                         }
-                        override fun onError(error: Int) = onError(IllegalStateException("SpeechRecognizer error code $error"))
+                        override fun onError(error: Int) = reportError(IllegalStateException("SpeechRecognizer error code $error"))
                         override fun onReadyForSpeech(params: Bundle?) = Unit
                         override fun onBeginningOfSpeech() = Unit
                         override fun onRmsChanged(rmsdB: Float) = Unit

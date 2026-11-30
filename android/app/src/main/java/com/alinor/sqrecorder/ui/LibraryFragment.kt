@@ -25,7 +25,10 @@ public interface LibraryDataSource {
     public suspend fun delete(id: String)
 }
 public data class LibraryRecording(
-    val id: String, val title: String, val filePath: String, val durationMs: Long, val createdAt: Long, val sizeBytes: Long, val tags: Set<String> = emptySet()
+    val id: String, val title: String, val filePath: String, val durationMs: Long,
+    val createdAt: Long, val sizeBytes: Long, val tags: Set<String> = emptySet(),
+    /** Optional persisted transcript metadata/text supplied by the repository; never infer from filenames. */
+    val transcriptText: String? = null,
 )
 
 public class LibraryViewModel(private val source: LibraryDataSource) : ViewModel() {
@@ -118,7 +121,8 @@ public class LibraryFragment : Fragment() {
             Holder(TextView(parent.context).apply { setPadding(16, 14, 16, 14); textSize = 16f })
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val item = rows[position]
-            holder.label.text = item.title + "\n" + (item.durationMs / 1000) + "s • " + (item.sizeBytes / 1024) + " KB"
+            val badge = if (!item.transcriptText.isNullOrBlank()) "  •  Transcribed" else ""
+            holder.label.text = item.title + badge + "\n" + (item.durationMs / 1000) + "s • " + (item.sizeBytes / 1024) + " KB"
             holder.itemView.setOnLongClickListener { delete(item); true }
         }
         class Holder(val label: TextView) : RecyclerView.ViewHolder(label)
