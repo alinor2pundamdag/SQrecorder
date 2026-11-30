@@ -202,10 +202,10 @@ object SettingsSchema {
     init {
         check(all.size == 78) { "Settings catalog must contain exactly 78 settings" }
         check(byId.size == all.size) { "Settings IDs must be unique" }
-        check(all.all { it.validate(it.defaultValue) }) { "Every default must satisfy its validator" }
+        check(all.all(::defaultIsValid)) { "Every default must satisfy its validator" }
     }
 
-    fun find(key: String): SettingSpec<out Any>? =
+    private fun defaultIsValid(spec: SettingSpec<*>): Boolean = when (spec) {\n        is BooleanSetting -> spec.validate(spec.defaultValue)\n        is IntSetting -> spec.validate(spec.defaultValue)\n        is DoubleSetting -> spec.validate(spec.defaultValue)\n        is TextSetting -> spec.validate(spec.defaultValue)\n        is ChoiceSetting -> spec.validate(spec.defaultValue)\n    }\n\n    fun find(key: String): SettingSpec<out Any>? =
         SettingId.entries.firstOrNull { it.name.equals(key.replace('-', '_'), ignoreCase = true) }
             ?.let(byId::get)
 }
