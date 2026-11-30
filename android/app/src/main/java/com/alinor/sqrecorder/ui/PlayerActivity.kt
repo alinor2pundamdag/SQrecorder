@@ -39,7 +39,7 @@ class PlayerActivity:Activity(){
   val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(18,12,18,12)}
   val meta=MediaMetadataRetriever();try{meta.setDataSource(file.absolutePath)}catch(_:Exception){}
   root.addView(TextView(this).apply{text=intent.getStringExtra(EXTRA_NAME)?:file.nameWithoutExtension;textSize=20f})
-  root.addView(TextView(this).apply{text="Date: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(file.lastModified()))}  •  ${clock(meta.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?:0L)}"})
+  root.addView(TextView(this).apply{text="Date: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(file.lastModified()))}  •  ${clock(meta.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?:0L)}  •  ${file.length()/1024} KB"})
   try{meta.release()}catch(_:Exception){}
   waveform=WaveformView(this);root.addView(waveform,LinearLayout.LayoutParams(-1,150))
   status=TextView(this);root.addView(status)
@@ -51,7 +51,7 @@ class PlayerActivity:Activity(){
   })
   val controls=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
   fun button(label:String,action:()->Unit){controls.addView(Button(this).apply{text=label;setOnClickListener{action()}},LinearLayout.LayoutParams(0,-2,1f))}
-  button("Play"){exo.play()};button("Pause"){exo.pause()};button("Stop"){exo.pause();exo.seekTo(0)}
+  button("Play"){exo.play()};button("Pause"){exo.pause()};button("Stop"){exo.pause();exo.seekTo(0)};button("−10s"){exo.seekTo((exo.currentPosition-10_000L).coerceAtLeast(0L))};button("+10s"){exo.seekTo((exo.currentPosition+10_000L).coerceAtMost(exo.duration.coerceAtLeast(0L)))}
   root.addView(controls)
   val speeds=floatArrayOf(.5f,1f,1.5f,2f)
   val speed=Spinner(this).apply{adapter=ArrayAdapter(this@PlayerActivity,android.R.layout.simple_spinner_dropdown_item,listOf("0.5×","1×","1.5×","2×"));setSelection(1)}
@@ -69,7 +69,7 @@ class PlayerActivity:Activity(){
  private fun readWaveform(file:File){if(!file.extension.equals("wav",true))return;try{java.io.RandomAccessFile(file,"r").use{r->
   if(r.length()<44)return;val count=((r.length()-44).coerceAtMost(1_000_000L)/2).toInt();r.seek(44);val samples=ShortArray(count)
   for(i in samples.indices){val lo=r.read();val hi=r.read();if(lo<0||hi<0)break;samples[i]=((hi shl 8)or lo).toShort()}
-  waveform.drawWaveform(samples)
+  waveform.drawWaveform(samples);waveform.targetFps=30
  }}catch(_:Exception){}}
  override fun onDestroy(){handler.removeCallbacks(ticker);if(::exo.isInitialized)exo.release();super.onDestroy()}
  private fun clock(ms:Long)=String.format(Locale.ROOT,"%d:%02d",ms/60000,(ms/1000)%60)
