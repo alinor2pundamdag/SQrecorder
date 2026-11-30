@@ -13,6 +13,7 @@ jobs:
   test-and-measure:
     name: Unit tests, APK size, and coverage
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -25,12 +26,23 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.0'
 
       - name: Run unit tests
-        run: ./gradlew :android:app:testDebugUnitTest --no-daemon
+        run: gradle :android:app:testDebugUnitTest --no-daemon
 
       - name: Assemble debug APKs
-        run: ./gradlew :android:app:assembleDebug --no-daemon
+        run: gradle :android:app:assembleDebug --no-daemon
+
+      - name: Run Room integration test on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: gradle :android:app:connectedDebugAndroidTest --no-daemon
 
       - name: Measure and enforce APK size
         shell: bash
@@ -69,7 +81,7 @@ jobs:
           retention-days: 14
 
       - name: Generate JaCoCo coverage report
-        run: ./gradlew :android:app:testDebugUnitTestCoverage --no-daemon
+        run: gradle :android:app:testDebugUnitTestCoverage --no-daemon
 
       - name: Upload JaCoCo coverage
         if: always()

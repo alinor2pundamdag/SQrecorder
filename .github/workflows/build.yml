@@ -16,7 +16,7 @@ concurrency:
 jobs:
   build-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,6 +36,14 @@ jobs:
         run: gradle :android:app:assembleDebug
       - name: Run unit tests
         run: gradle :android:app:testDebugUnitTest
+      - name: Run Room integration test on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: gradle :android:app:connectedDebugAndroidTest
       - name: Upload debug APK
         if: success()
         uses: actions/upload-artifact@v4

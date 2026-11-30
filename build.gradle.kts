@@ -3,6 +3,7 @@ plugins {
     kotlin("plugin.serialization") version "2.4.21" apply false
     id("com.android.kotlin.multiplatform.library") version "9.3.0" apply false
     id("com.android.application") version "9.3.0" apply false
+    id("com.google.devtools.ksp") version "2.3.12" apply false
 }
 
 // Repository-wide source presence gate for the implementation packs.
@@ -29,7 +30,7 @@ tasks.register("verifyPackImplementation") {
     )
     doLast {
         val missing = required.filterNot { file(it).isFile }
-        check(missing.isEmpty()) { "Missing Pack implementation sources: \\n" + missing.joinToString("\\n") }
+        check(missing.isEmpty()) { "Missing Pack implementation sources: \n" + missing.joinToString("\n") }
         println("Verified ${required.size} Pack source files")
     }
 }
