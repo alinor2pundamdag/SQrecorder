@@ -32,6 +32,12 @@ class TranscriptionEngine(
     private val mutableStatus = MutableStateFlow(TranscriptionStatus.IDLE)
     val status: StateFlow<TranscriptionStatus> = mutableStatus
 
+    fun start() = startListening()
+
+    fun stop() = stopListening()
+
+    fun getFlow(): Flow<String> = getTranscriptionFlow()
+
     fun startListening() {
         if (!hasRecordAudioPermission()) {
             mutableStatus.value = TranscriptionStatus.FAILED

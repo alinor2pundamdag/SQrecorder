@@ -7,6 +7,10 @@ data class SpeakerSegment(
     val endMs: Long,
     val speakerLabel: String,
     val meanRms: Float,
+    /** Legacy frame-index fields retained for the Pack 4 integration contract. */
+    val startFrame: Long = startMs,
+    val endFrame: Long = endMs,
+    val speaker: Int = if (speakerLabel == "Speaker A") 0 else 1,
 )
 
 /**
