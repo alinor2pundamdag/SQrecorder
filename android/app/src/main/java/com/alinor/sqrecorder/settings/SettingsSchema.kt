@@ -90,7 +90,7 @@ sealed class SettingSpec<T : Any>(
     val defaultValue: T,
     val validate: (T) -> Boolean,
 ) {
-    val storageKey: String = id.name.lowercase()
+    val storageKey: String = "sqrecorder_v2_${id.name.lowercase()}"
 }
 
 class BooleanSetting(id: SettingId, category: SettingCategory, default: Boolean) :
@@ -124,7 +124,7 @@ object SettingsSchema {
         IntSetting(SettingId.BITRATE, SettingCategory.AUDIO, 256000, 0, 10000000),
         DoubleSetting(SettingId.GAIN, SettingCategory.AUDIO, 1.0, 0.0, 4.0),
         BooleanSetting(SettingId.AUTO_GAIN, SettingCategory.AUDIO, false),
-        IntSetting(SettingId.NOISE_GATE, SettingCategory.AUDIO, -60, 0, 10000000),
+        IntSetting(SettingId.NOISE_GATE, SettingCategory.AUDIO, -60, -120, 0),
         BooleanSetting(SettingId.VOICE_FOCUS, SettingCategory.AUDIO, false),
         BooleanSetting(SettingId.MONITORING, SettingCategory.AUDIO, false),
         BooleanSetting(SettingId.PAUSE_RESUME, SettingCategory.AUDIO, true),
