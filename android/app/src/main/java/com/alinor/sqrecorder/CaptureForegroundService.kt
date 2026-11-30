@@ -10,6 +10,7 @@ import android.media.MediaRecorder
 import android.os.Build
 import android.os.IBinder
 import android.os.Process
+import android.os.PowerManager
 import android.os.StatFs
 import android.os.SystemClock
 import com.alinor.sqrecorder.notification.NotificationManager
@@ -50,6 +51,7 @@ public class CaptureForegroundService : Service() {
  @Volatile private var encryptedSink: SqveV2EncryptedWavSink? = null
  @Volatile private var vaultNative: JniVaultNativeKeyBridge? = null
  @Volatile private var vaultKeyHandle: com.alinor.sqrecorder.domain.VaultFileKeyHandle? = null
+ @Volatile private var captureWakeLock: PowerManager.WakeLock? = null
 
  override fun onCreate() {
   super.onCreate()
@@ -99,6 +101,7 @@ public class CaptureForegroundService : Service() {
     else startForeground(NOTIFICATION_ID, notification())
     stopping.set(false)
     stopReason = StopReason.USER_REQUEST
+    acquireCaptureWakeLock()
     captureThread = Thread({ captureLoop() }, "sqrec-audio-capture").apply {
      priority = Process.THREAD_PRIORITY_AUDIO
      start()
@@ -319,6 +322,7 @@ public class CaptureForegroundService : Service() {
    }
    journal = null
    captureThread = null
+   releaseCaptureWakeLock()
    android.util.Log.i(TAG, if (success) "Capture finalized" else "Capture incomplete; recovery file may exist")
    if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else stopForeground(true)
    stopSelf()
@@ -353,8 +357,30 @@ public class CaptureForegroundService : Service() {
  }
 
  override fun onDestroy() {
-  requestStop(StopReason.USER_REQUEST)
+  requestStop(StopReason.APP_SHUTDOWN)
+  // Let the capture thread execute its journaled stop/drain path before teardown.
+  try { captureThread?.join(SERVICE_SHUTDOWN_JOIN_MS) } catch (interrupted: InterruptedException) {
+   Thread.currentThread().interrupt()
+  }
+  releaseCaptureWakeLock()
   super.onDestroy()
+ }
+
+ private fun acquireCaptureWakeLock() {
+  if (captureWakeLock?.isHeld == true) return
+  val power = getSystemService(POWER_SERVICE) as PowerManager
+  captureWakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "$packageName:CaptureSession").apply {
+   setReferenceCounted(false)
+   // Bounded failsafe; normal completion releases it immediately.
+   acquire(MAX_WAKE_LOCK_MS)
+  }
+ }
+
+ private fun releaseCaptureWakeLock() {
+  captureWakeLock?.let { lock ->
+   if (lock.isHeld) lock.release()
+  }
+  captureWakeLock = null
  }
 
  companion object {
@@ -363,6 +389,8 @@ public class CaptureForegroundService : Service() {
   private const val TAG = "SQRecorderCapture"
   private const val CHANNEL_ID = "sqrec_capture"
   private const val NOTIFICATION_ID = 6101
+  private const val SERVICE_SHUTDOWN_JOIN_MS = 5_000L
+  private const val MAX_WAKE_LOCK_MS = 8L * 60L * 60L * 1_000L
   private const val MIN_FREE_BYTES = 50L * 1024L * 1024L
   private const val QUEUE_BLOCK_CAPACITY = 32
   private const val MAX_CAPTURE_BLOCK_FRAMES = 32_768
