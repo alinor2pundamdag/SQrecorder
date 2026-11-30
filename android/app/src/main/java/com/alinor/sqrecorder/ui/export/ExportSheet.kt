@@ -25,20 +25,15 @@ class ExportSheet:BottomSheetDialogFragment(){
  }
  override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);sourcePath=arguments?.getString(ARG_PATH)}
  override fun onCreateView(inflater:android.view.LayoutInflater,container:android.view.ViewGroup?,state:Bundle?):View{
-  val root=LinearLayout(requireContext()).apply{orientation=LinearLayout.VERTICAL;setPadding(24,20,24,24)}
-  root.addView(TextView(requireContext()).apply{text="Export recording";textSize=20f})
-  format=RadioGroup(requireContext()).apply{orientation=RadioGroup.VERTICAL}
-  listOf("WAV","M4A","FLAC").forEach{label->format.addView(RadioButton(requireContext()).apply{text=label;id=View.generateViewId()})}
-  format.check(format.getChildAt(0).id)
-  format.setOnCheckedChangeListener{group,id->selectedFormat=(group.findViewById<RadioButton>(id)?.text?.toString()?: "WAV")}
-  root.addView(format)
-  titleField=EditText(requireContext()).apply{hint="Title (metadata)"}
-  artistField=EditText(requireContext()).apply{hint="Artist (metadata)"}
-  root.addView(titleField);root.addView(artistField)
-  root.addView(Button(requireContext()).apply{text="Save to Downloads";setOnClickListener{exportToDownloads()}})
-  root.addView(Button(requireContext()).apply{text="Choose destination…";setOnClickListener{chooseDestination()}})
+  val root=inflater.inflate(com.alinor.sqrecorder.R.layout.bottom_sheet_export,container,false)
+  format=root.findViewById(com.alinor.sqrecorder.R.id.export_format);titleField=root.findViewById(com.alinor.sqrecorder.R.id.export_title);artistField=root.findViewById(com.alinor.sqrecorder.R.id.export_artist)
+  listOf("WAV","M4A","FLAC").forEach{label->format.addView(RadioButton(requireContext()).apply{text=label;id=View.generateViewId()})};format.check(format.getChildAt(0).id)
+  format.setOnCheckedChangeListener{g,id->selectedFormat=g.findViewById<RadioButton>(id)?.text?.toString()?: "WAV"}
+  root.findViewById<Button>(com.alinor.sqrecorder.R.id.export_downloads).setOnClickListener{exportToDownloads()}
+  root.findViewById<Button>(com.alinor.sqrecorder.R.id.export_custom).setOnClickListener{chooseDestination()}
   return root
  }
+ 
  private fun chooseDestination(){
   if(isEncrypted()){showError("SQVE export requires authenticated decryption; encrypted bytes will not be copied as a plaintext export.");return}
   val mime=if(selectedFormat=="M4A")"audio/mp4" else if(selectedFormat=="FLAC")"audio/flac" else "audio/wav"
@@ -52,20 +47,20 @@ class ExportSheet:BottomSheetDialogFragment(){
    val values=android.content.ContentValues().apply{put(android.provider.MediaStore.Downloads.DISPLAY_NAME,suggestedName());put(android.provider.MediaStore.Downloads.MIME_TYPE,"audio/wav");put(android.provider.MediaStore.Downloads.IS_PENDING,1)}
    val uri=context.contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,values)?:run{showError("Downloads destination could not be created.");return}
    try{context.contentResolver.openOutputStream(uri)?.use{out->file.inputStream().use{it.copyTo(out)}}?:error("Destination stream unavailable")
-    values.clear();values.put(android.provider.MediaStore.Downloads.IS_PENDING,0);context.contentResolver.update(uri,values,null,null);dismiss()
+    values.clear();values.put(android.provider.MediaStore.Downloads.IS_PENDING,0);context.contentResolver.update(uri,values,null,null);android.widget.Toast.makeText(context,"Export complete",android.widget.Toast.LENGTH_SHORT).show();dismiss()
    }catch(e:Exception){context.contentResolver.delete(uri,null,null);showError("Export failed: ${e.message}")}
   }else chooseDestination()
  }
  private fun writeSelected(uri:Uri){
   if(selectedFormat!="WAV"){showError("The selected M4A/FLAC encoder is not installed; no output was written.");return}
   val file=sourceFile()?:run{showError("Source file unavailable.");return}
-  try{requireContext().contentResolver.openOutputStream(uri)?.use{out->file.inputStream().use{it.copyTo(out)}}?:error("Destination stream unavailable");dismiss()}
+  try{requireContext().contentResolver.openOutputStream(uri)?.use{out->file.inputStream().use{it.copyTo(out)}}?:error("Destination stream unavailable");android.widget.Toast.makeText(requireContext(),"Export complete",android.widget.Toast.LENGTH_SHORT).show();dismiss()}
   catch(e:Exception){showError("Export failed: ${e.message}")}
  }
  private fun sourceFile()=sourcePath?.let(::File)?.takeIf{it.isFile}
  private fun isEncrypted()=sourcePath?.endsWith(".sqve",true)==true
  private fun suggestedName()=(titleField.text.toString().trim().takeIf{it.isNotEmpty()}?:sourceFile()?.nameWithoutExtension?: "SQRecorder-export")+".wav"
- private fun showError(message:String){android.app.AlertDialog.Builder(requireContext()).setMessage(message).setPositiveButton("OK",null).show()}
+ private fun showError(message:String){android.widget.Toast.makeText(requireContext(),message,android.widget.Toast.LENGTH_LONG).show()}
  companion object{
   private const val ARG_PATH="export.source"
   fun newInstance(path:String)=ExportSheet().apply{arguments=Bundle().apply{putString(ARG_PATH,path)}}

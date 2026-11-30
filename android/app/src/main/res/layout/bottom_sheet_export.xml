@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Export recording" android:textAppearance="?attr/textAppearanceHeadlineSmall"/>
+<RadioGroup android:id="@+id/export_format" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"/>
+<EditText android:id="@+id/export_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Title (optional)"/>
+<EditText android:id="@+id/export_artist" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Artist (optional)"/>
+<ProgressBar android:id="@+id/export_progress" android:layout_width="match_parent" android:layout_height="wrap_content" android:indeterminate="true" android:visibility="gone"/>
+<com.google.android.material.button.MaterialButton android:id="@+id/export_downloads" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Save to Downloads"/>
+<com.google.android.material.button.MaterialButton android:id="@+id/export_custom" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Choose custom location (SAF)"/>
+</LinearLayout>
