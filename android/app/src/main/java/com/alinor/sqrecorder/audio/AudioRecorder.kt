@@ -54,27 +54,30 @@ class AudioRecorder(
             throw IOException("AudioRecord initialization failed")
         }
 
+        var wav: WavWriter? = null
         try {
-            val stream = FileOutputStream(output, false)
-            val wav = WavWriter(stream, sampleRate, channels = 1)
+            wav = WavWriter.open(output.absolutePath, sampleRate, channels = 1)
+            val activeWriter = checkNotNull(wav)
             recorder.startRecording()
             check(recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
                 "AudioRecord failed to enter recording state"
             }
             audioRecord = recorder
-            writer = wav
+            writer = activeWriter
             recording = true
             paused = false
             workerFailure = null
             startedAt = System.currentTimeMillis()
-            worker = Thread({ captureLoop(recorder, wav, bufferSize) }, "SQRecorder-AudioRecord").apply {
+            worker = Thread({ captureLoop(recorder, activeWriter, bufferSize) }, "SQRecorder-AudioRecord").apply {
                 isDaemon = true
                 start()
             }
         } catch (failure: Exception) {
             runCatching { recorder.stop() }
-            recorder.release()
-            output.delete()
+            try { wav?.close() } finally {
+                recorder.release()
+                output.delete()
+            }
             throw failure
         }
     }
@@ -131,10 +134,20 @@ class AudioRecorder(
         paused = false
         synchronized(monitor) { monitor.notifyAll() }
         runCatching { recorder.stop() }
-        worker?.join()
+        try {
+            worker?.join()
+        } finally {
+            val elapsed = (System.currentTimeMillis() - startedAt).coerceAtLeast(0L)
+            try {
+                writer?.close()
+            } finally {
+                writer = null
+                runCatching { recorder.release() }
+                audioRecord = null
+                worker = null
+            }
+        }
         val elapsed = (System.currentTimeMillis() - startedAt).coerceAtLeast(0L)
-        writer?.close()
-        writer = null
         val failure = workerFailure
         if (failure != null) throw IOException("PCM capture failed", failure)
         return elapsed
@@ -167,13 +180,16 @@ class AudioRecorder(
             if (recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
                 runCatching { recorder.stop() }
             }
-            worker?.let { runCatching { it.join() } }
-            runCatching { writer?.close() }
-            writer = null
-            runCatching { recorder.release() }
         }
-        audioRecord = null
-        worker = null
-        latestPcm.getAndSet(ByteArray(0)).fill(0)
+        worker?.let { runCatching { it.join() } }
+        try {
+            writer?.close()
+        } finally {
+            writer = null
+            audioRecord?.let { runCatching { it.release() } }
+            audioRecord = null
+            worker = null
+            latestPcm.getAndSet(ByteArray(0)).fill(0)
+        }
     }
 }
