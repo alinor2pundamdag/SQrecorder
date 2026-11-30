@@ -5,6 +5,7 @@ import android.security.keystore.KeyProperties
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.FilterOutputStream
 import java.security.KeyStore
 import java.security.SecureRandom
 import java.nio.file.Files
@@ -31,7 +32,7 @@ class VaultManager(private val alias:String="sqrecorder.vault.aes") {
   val nonce=ByteArray(12).also(SecureRandom()::nextBytes);val cipher=Cipher.getInstance("AES/GCM/NoPadding")
   cipher.init(Cipher.ENCRYPT_MODE,key(),GCMParameterSpec(128,nonce));val temp=tempFor(destination)
   try {
-   FileOutputStream(temp).use{file->file.write(MAGIC);file.write(nonce);CipherOutputStream(file,cipher).use{out->FileInputStream(source).use{it.copyTo(out)}};file.fd.sync()}
+   FileOutputStream(temp).use{file->file.write(MAGIC);file.write(nonce);CipherOutputStream(object:FilterOutputStream(file){override fun close(){flush()}},cipher).use{out->FileInputStream(source).use{it.copyTo(out)}};file.fd.sync()}
    publish(temp,destination)
   }catch(t:Throwable){temp.delete();throw t}
  }
