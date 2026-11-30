@@ -39,6 +39,9 @@ tasks.register<JacocoReport>("testDebugUnitTestCoverage") {
 
 android {
  namespace = "com.alinor.sqrecorder"
+ buildFeatures {
+  buildConfig = true
+ }
  compileSdk = 36
  defaultConfig {
   applicationId = "com.alinor.sqrecorder"
