@@ -5,20 +5,79 @@ import kotlinx.coroutines.flow.StateFlow
 import java.io.File
 
 enum class CaptureStatus { IDLE, RECORDING, PAUSED, STOPPED, FAILED }
-data class CaptureState(val status: CaptureStatus = CaptureStatus.IDLE, val output: File? = null, val elapsedMs: Long = 0, val error: String? = null)
-interface CaptureBackend { fun start(output: File); fun pause(); fun resume(); fun stop(): Long; fun release() }
-class RecordingController(private val backend: CaptureBackend, private val directory: File) {
- private val mutable = MutableStateFlow(CaptureState())
- val state: StateFlow<CaptureState> = mutable
- @Synchronized fun start(name: String = "recording-${System.currentTimeMillis()}.m4a") {
-  check(mutable.value.status == CaptureStatus.IDLE || mutable.value.status == CaptureStatus.STOPPED || mutable.value.status == CaptureStatus.FAILED) { "Capture already active" }
-  require(directory.exists() || directory.mkdirs()) { "Cannot create recording directory" }
-  val file = File(directory, name); require(file.parentFile == directory.canonicalFile || file.parentFile?.canonicalFile == directory.canonicalFile)
-  try { backend.start(file); mutable.value = CaptureState(CaptureStatus.RECORDING, file) } catch (t: Throwable) { mutable.value = CaptureState(CaptureStatus.FAILED, file, error=t.message); throw t }
- }
- @Synchronized fun pause() { check(mutable.value.status == CaptureStatus.RECORDING); backend.pause(); mutable.value=mutable.value.copy(status=CaptureStatus.PAUSED) }
- @Synchronized fun resume() { check(mutable.value.status == CaptureStatus.PAUSED); backend.resume(); mutable.value=mutable.value.copy(status=CaptureStatus.RECORDING) }
- @Synchronized fun stop(): File? { val old=mutable.value; if(old.status !in setOf(CaptureStatus.RECORDING,CaptureStatus.PAUSED)) return old.output
-  return try { val duration=backend.stop(); backend.release(); mutable.value=old.copy(status=CaptureStatus.STOPPED,elapsedMs=duration); old.output } catch(t:Throwable) { mutable.value=old.copy(status=CaptureStatus.FAILED,error=t.message); throw t }
- }
+
+data class CaptureState(
+    val status: CaptureStatus = CaptureStatus.IDLE,
+    val output: File? = null,
+    val elapsedMs: Long = 0,
+    val error: String? = null,
+)
+
+interface CaptureBackend {
+    fun start(output: File)
+    fun pause()
+    fun resume()
+    fun stop(): Long
+    fun release()
+}
+
+/** Owns the capture lifecycle and exposes immutable state to UI observers. */
+class RecordingController(
+    private val backend: CaptureBackend,
+    private val directory: File,
+) {
+    private val mutableState = MutableStateFlow(CaptureState())
+    val state: StateFlow<CaptureState> = mutableState
+
+    @Synchronized
+    fun start(name: String = "recording-${System.currentTimeMillis()}.wav") {
+        check(mutableState.value.status in setOf(
+            CaptureStatus.IDLE, CaptureStatus.STOPPED, CaptureStatus.FAILED,
+        )) { "Capture is already active" }
+        require(name.isNotBlank() && File(name).name == name && name != "." && name != "..") {
+            "Recording name must be a plain file name"
+        }
+        require(directory.exists() || directory.mkdirs()) { "Cannot create recording directory" }
+        val output = File(directory.canonicalFile, name)
+        try {
+            backend.start(output)
+            mutableState.value = CaptureState(CaptureStatus.RECORDING, output)
+        } catch (failure: Exception) {
+            runCatching { backend.release() }
+            mutableState.value = CaptureState(CaptureStatus.FAILED, output, error = failure.message)
+            throw failure
+        }
+    }
+
+    @Synchronized
+    fun pause() {
+        check(mutableState.value.status == CaptureStatus.RECORDING) { "Capture is not recording" }
+        backend.pause()
+        mutableState.value = mutableState.value.copy(status = CaptureStatus.PAUSED)
+    }
+
+    @Synchronized
+    fun resume() {
+        check(mutableState.value.status == CaptureStatus.PAUSED) { "Capture is not paused" }
+        backend.resume()
+        mutableState.value = mutableState.value.copy(status = CaptureStatus.RECORDING)
+    }
+
+    @Synchronized
+    fun stop(): File? {
+        val current = mutableState.value
+        if (current.status !in setOf(CaptureStatus.RECORDING, CaptureStatus.PAUSED)) {
+            return current.output
+        }
+        return try {
+            val elapsed = backend.stop()
+            backend.release()
+            mutableState.value = current.copy(status = CaptureStatus.STOPPED, elapsedMs = elapsed)
+            current.output
+        } catch (failure: Exception) {
+            runCatching { backend.release() }
+            mutableState.value = current.copy(status = CaptureStatus.FAILED, error = failure.message)
+            throw failure
+        }
+    }
 }
