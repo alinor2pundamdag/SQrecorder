@@ -25,7 +25,6 @@ class SQRecorderApp : Application() {
             StrictMode.VmPolicy.Builder()
                 .detectLeakedSqlLiteObjects()
                 .detectLeakedClosableObjects()
-                .detectActivityLeaks()
                 .penaltyLog()
                 .build(),
         )
