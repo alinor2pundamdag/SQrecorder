@@ -1,8 +1,38 @@
 import org.gradle.testing.jacoco.tasks.JacocoReport
-import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
-import org.gradle.api.tasks.testing.Test
+import org.gradle.testing.jacoco.plugins {
+ id("com.android.application")
+ id("jacoco")
+}
 
-plugins {\n id("com.android.application")\n id("jacoco")\n}\n\njacoco {\n toolVersion = "0.8.11"\n}\n\ntasks.withType<Test>().configureEach {\n extensions.configure<JacocoTaskExtension> {\n  isEnabled = true\n }\n}\n\ntasks.register<JacocoReport>("testDebugUnitTestCoverage") {\n dependsOn(tasks.named("testDebugUnitTest"))\n reports {\n  xml.required.set(true)\n  html.required.set(true)\n }\n val debugKotlinClasses = fileTree("$buildDir/tmp/kotlin-classes/debug") {\n  exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*")\n }\n val debugJavaClasses = fileTree("$buildDir/intermediates/javac/debug/compileDebugJavaWithJavac/classes") {\n  exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*")\n }\n classDirectories.setFrom(files(debugKotlinClasses, debugJavaClasses))\n sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))\n executionData.setFrom(fileTree(buildDir) {\n  include("jacoco/testDebugUnitTest.exec", "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec")\n })\n}\n
+jacoco {
+ toolVersion = "0.8.11"
+}
+
+tasks.withType<Test>().configureEach {
+ extensions.configure<JacocoTaskExtension> {
+  isEnabled = true
+ }
+}
+
+tasks.register<JacocoReport>("testDebugUnitTestCoverage") {
+ dependsOn(tasks.named("testDebugUnitTest"))
+ reports {
+  xml.required.set(true)
+  html.required.set(true)
+ }
+ val debugKotlinClasses = fileTree("$buildDir/tmp/kotlin-classes/debug") {
+  exclude("**/R.class", "**/R\$*.class", "**/BuildConfig.*", "**/Manifest*.*")
+ }
+ val debugJavaClasses = fileTree("$buildDir/intermediates/javac/debug/compileDebugJavaWithJavac/classes") {
+  exclude("**/R.class", "**/R\$*.class", "**/BuildConfig.*", "**/Manifest*.*")
+ }
+ classDirectories.setFrom(files(debugKotlinClasses, debugJavaClasses))
+ sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
+ executionData.setFrom(fileTree(buildDir) {
+  include("jacoco/testDebugUnitTest.exec", "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec")
+ })
+}
+
 android {
  namespace = "com.alinor.sqrecorder"
  compileSdk = 36
