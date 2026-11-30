@@ -1,0 +1,49 @@
+name: SQRecorder CI Test Execution
+
+on:
+  push:
+    branches:
+      - b4-b5-controlled-validation-candidate
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-measure:
+    name: Unit tests, APK size, and coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run unit tests
+        run: ./gradlew :android:app:testDebugUnitTest --no-daemon
+
+      - name: Capture JUnit XML results
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p ci-results
+          find android/app/build/test-results/testDebugUnitTest -type f -name '*.xml' -print -exec cp --parents {} ci-results/ \; 2>/dev/null || true
+          if ! find ci-results -type f -name '*.xml' -print -quit | grep -q .; then
+            echo "No JUnit XML was produced by testDebugUnitTest." | tee ci-results/junit-capture-error.txt
+          fi
+
+      - name: Upload unit test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sqrecorder-junit-results
+          path: ci-results/
+          if-no-files-found: warn
+          retention-days: 14
