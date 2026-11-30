@@ -12,6 +12,7 @@ import android.os.IBinder
 import android.os.Process
 import android.os.StatFs
 import android.os.SystemClock
+import com.alinor.sqrecorder.notification.NotificationManager
 import com.alinor.sqrecorder.domain.SessionId
 import com.alinor.sqrecorder.domain.SessionLifecycle
 import com.alinor.sqrecorder.domain.SessionPhase
@@ -324,9 +325,9 @@ public class CaptureForegroundService : Service() {
   }
  }
 
- private fun createNotificationChannel() { SqNotifications.createCaptureChannel(this) }
+ private fun createNotificationChannel() { NotificationManager.createCaptureChannel(this) }
 
- private fun notification(): Notification = SqNotifications.buildCaptureNotification(this, Intent(this, CaptureForegroundService::class.java).setAction(ACTION_STOP))
+ private fun notification(): Notification = NotificationManager.buildCaptureNotification(this, Intent(this, CaptureForegroundService::class.java).setAction(ACTION_STOP))
 
  override fun onBind(intent: Intent?): IBinder? = null
 
