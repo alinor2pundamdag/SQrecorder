@@ -1,0 +1,50 @@
+name: APK-only Build (No Emulator)
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - ".github/workflows/build-apk-only.yml"
+      - "android/**"
+      - "shared/**"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle.properties"
+      - "gradle/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-only-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  assemble-apks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - name: Install Gradle 9.5.0
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: "9.5.0"
+      - name: Assemble debug and release APKs (no emulator/tests)
+        run: gradle :android:app:assembleDebug :android:app:assembleRelease
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sqrecorder-apk-debug-release
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
