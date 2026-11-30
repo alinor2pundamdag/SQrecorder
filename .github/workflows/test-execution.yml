@@ -29,6 +29,45 @@ jobs:
       - name: Run unit tests
         run: ./gradlew :android:app:testDebugUnitTest --no-daemon
 
+      - name: Assemble debug APKs
+        run: ./gradlew :android:app:assembleDebug --no-daemon
+
+      - name: Measure and enforce APK size
+        shell: bash
+        run: |
+          shopt -s nullglob
+          apks=(android/app/build/outputs/apk/debug/*.apk)
+          if (( ${#apks[@]} == 0 )); then
+            echo "ERROR: No debug APKs found."
+            exit 1
+          fi
+          total_bytes=0
+          for apk in "${apks[@]}"; do
+            bytes=$(stat -c '%s' "$apk")
+            total_bytes=$((total_bytes + bytes))
+            ls -lh "$apk"
+            printf '%s bytes (%0.3f MB): %s\n' "$bytes" "$(awk "BEGIN {print $bytes/1000000}")" "$apk"
+            if (( bytes >= 25000000 )); then
+              echo "ERROR: APK exceeds strict 25,000,000-byte limit: $apk"
+              exit 1
+            fi
+          done
+          printf 'Combined APK bytes: %s\n' "$total_bytes"
+          printf 'Combined APK size: %0.3f MB\n' "$(awk "BEGIN {print $total_bytes/1000000}")"
+          if (( total_bytes >= 25000000 )); then
+            echo "ERROR: Combined APK output exceeds strict 25,000,000-byte limit."
+            exit 1
+          fi
+
+      - name: Upload debug APKs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sqrecorder-debug-apks
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Capture JUnit XML results
         if: always()
         shell: bash
