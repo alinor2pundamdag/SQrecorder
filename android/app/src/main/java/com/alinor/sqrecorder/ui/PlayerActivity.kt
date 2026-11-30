@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.*
+import androidx.fragment.app.FragmentActivity
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
@@ -18,7 +19,7 @@ import java.io.File
 import java.util.Locale
 
 /** ExoPlayer UI. Encrypted SQVE is deliberately refused until authenticated streaming decrypt is wired. */
-class PlayerActivity:Activity(){
+class PlayerActivity:FragmentActivity(){
  private lateinit var exo:ExoPlayer
  private lateinit var seek:SeekBar
  private lateinit var waveform:WaveformView
@@ -36,12 +37,14 @@ class PlayerActivity:Activity(){
   if(path.endsWith(".sqve",true)){android.app.AlertDialog.Builder(this).setTitle("Encrypted recording").setMessage("SQVE playback requires authenticated decrypt-to-stream. Encrypted bytes are never passed to ExoPlayer.").setPositiveButton("OK"){_,_->finish()}.show();return}
   val file=source!!
   if(!file.isFile||file.extension.lowercase(Locale.ROOT) !in setOf("wav","m4a","mp3","aac","ogg","flac")){finish();return}
-  setContentView(com.alinor.sqrecorder.R.layout.activity_player)\n  val root=findViewById<LinearLayout>(com.alinor.sqrecorder.R.id.player_content)
+  setContentView(com.alinor.sqrecorder.R.layout.activity_player)
+  val root=findViewById<LinearLayout>(com.alinor.sqrecorder.R.id.player_content)
   val meta=MediaMetadataRetriever();try{meta.setDataSource(file.absolutePath)}catch(_:Exception){}
   root.addView(TextView(this).apply{text=intent.getStringExtra(EXTRA_NAME)?:file.nameWithoutExtension;textSize=20f})
   root.addView(TextView(this).apply{text="Date: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(file.lastModified()))}  •  ${clock(meta.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?:0L)}  •  ${file.length()/1024} KB"})
   try{meta.release()}catch(_:Exception){}
-  waveform=WaveformView(this);root.addView(waveform,LinearLayout.LayoutParams(-1,150))\n  waveform.onSeek={fraction->if(::exo.isInitialized&&exo.duration>0)exo.seekTo((exo.duration*fraction).toLong())}
+  waveform=WaveformView(this);root.addView(waveform,LinearLayout.LayoutParams(-1,150))
+  waveform.onSeek={fraction->if(::exo.isInitialized&&exo.duration>0)exo.seekTo((exo.duration*fraction).toLong())}
   status=TextView(this);root.addView(status)
   seek=SeekBar(this);root.addView(seek)
   seek.setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{
@@ -51,7 +54,8 @@ class PlayerActivity:Activity(){
   })
   val controls=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
   fun button(label:String,action:()->Unit){controls.addView(Button(this).apply{text=label;setOnClickListener{action()}},LinearLayout.LayoutParams(0,-2,1f))}
-  button("Play"){exo.play()};button("Pause"){exo.pause()};button("Stop"){exo.pause();exo.seekTo(0)};button("−10s"){exo.seekTo((exo.currentPosition-10_000L).coerceAtLeast(0L))};button("+10s"){exo.seekTo((exo.currentPosition+10_000L).coerceAtMost(exo.duration.coerceAtLeast(0L)))}\n  button("Export"){com.alinor.sqrecorder.ui.export.ExportSheet.newInstance(file.absolutePath).show(supportFragmentManager,"export-recording")}
+  button("Play"){exo.play()};button("Pause"){exo.pause()};button("Stop"){exo.pause();exo.seekTo(0)};button("−10s"){exo.seekTo((exo.currentPosition-10_000L).coerceAtLeast(0L))};button("+10s"){exo.seekTo((exo.currentPosition+10_000L).coerceAtMost(exo.duration.coerceAtLeast(0L)))}
+  button("Export"){com.alinor.sqrecorder.ui.export.ExportSheet.newInstance(file.absolutePath).show(supportFragmentManager,"export-recording")}
   root.addView(controls)
   val speeds=floatArrayOf(.5f,1f,1.5f,2f)
   val speed=Spinner(this).apply{adapter=ArrayAdapter(this@PlayerActivity,android.R.layout.simple_spinner_dropdown_item,listOf("0.5×","1×","1.5×","2×"));setSelection(1)}
