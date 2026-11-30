@@ -36,7 +36,17 @@ class IntegrationTest {
  @Test fun diarizationSpeakerIdsAreClusterLabels(){val pcm=ShortArray(6400){if(it%2==0)14000 else -14000};assertTrue(DiarizationEngine().analyze(pcm).all{it.speaker in 0..1})}
  @Test fun transcriptSegmentMaintainsProvidedTiming(){val s=TranscriptSegment("hello",10,40,.9f);assertEquals(30,s.endMs-s.startMs)}
  @Test fun settingsSchemaContainsAll78(){assertEquals(78,SettingsSchema.all.size);assertEquals(78,SettingsSchema.byId.size)}
- @Test fun settingsDefaultsPassValidators(){SettingsSchema.all.forEach{spec->when(spec){is BooleanSetting->assertTrue(spec.validate(spec.defaultValue));is IntSetting->assertTrue(spec.validate(spec.defaultValue));is DoubleSetting->assertTrue(spec.validate(spec.defaultValue));is TextSetting->assertTrue(spec.validate(spec.defaultValue));is ChoiceSetting->assertTrue(spec.validate(spec.defaultValue)}})}
+ @Test fun settingsDefaultsPassValidators() {
+  SettingsSchema.all.forEach { spec ->
+   when (spec) {
+    is BooleanSetting -> assertTrue(spec.validate(spec.defaultValue))
+    is IntSetting -> assertTrue(spec.validate(spec.defaultValue))
+    is DoubleSetting -> assertTrue(spec.validate(spec.defaultValue))
+    is TextSetting -> assertTrue(spec.validate(spec.defaultValue))
+    is ChoiceSetting -> assertTrue(spec.validate(spec.defaultValue))
+   }
+  }
+ }
  @Test fun settingsCategoriesArePopulated(){SettingCategory.entries.forEach{assertTrue(SettingsSchema.byCategory.getValue(it).isNotEmpty())}}
  @Test fun settingsStorageKeysAreVersioned(){assertTrue(SettingsSchema.all.all{it.storageKey.startsWith("sqrecorder_v2_")})}
  @Test fun vaultContractHasDedicatedManager(){assertTrue(Class.forName("com.alinor.sqrecorder.vault.VaultManager").simpleName=="VaultManager")}
